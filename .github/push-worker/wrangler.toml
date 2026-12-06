@@ -1,0 +1,33 @@
+# 通知の Worker（アプリで「直接の通知」をオンにした端末へ Web Push で送る）。名前 discovery-push。
+# 元は AI作業場\自動化スクリプト\cf\push-worker\。VAPID の秘密鍵は Worker のシークレット VAPID_PRIVATE に入れる
+# （入れるのはユーザー本人。このファイル・ログ・チャットには書かない）。
+name = "discovery-push"
+main = "index.js"
+compatibility_date = "2026-11-25"
+workers_dev = true
+
+# 宛先・予約・お気に入りの保存先（Durable Object 1つ・SQLite）
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "PushStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PushStore"]
+
+# 1分おきに、送る時刻の来た予約を送る
+[triggers]
+crons = ["* * * * *"]
+
+# 止めるスイッチ PUSH_ENABLED: "1" は送る。"0" は Cron が送らずに預かったもの（宛先・予約・お気に入り）を全部消し、
+# 登録・予約は受けない（503）。未設定・ほかの値は送らないだけで消さない（打ち間違いで全員の宛先を消さないため）。
+# 注意: ダッシュボードで "0" にしても、次の wrangler deploy でこのファイルの値に戻る。止めるときはここも "0" にする。
+# 1回の Cron で送る数は PUSH_BATCH（既定 400・上限 800。同時に 50 件ずつ）。変えるときは [vars] に足す。
+[vars]
+ALLOWED_ORIGINS = "https://discovery-kyotei.com"
+VAPID_PUBLIC = "BB321eZ64x06j5oaOnosbP-pm9AqxDdftX_c02slTuj5bBDNWvdhQkGmEQ8rQLLYs2vm9r9L_048nZ3bF4F2YTI"      # VAPID の公開鍵（base64url）。鍵を作ったら入れる（公開鍵なので書いてよい）
+VAPID_SUBJECT = "https://discovery-kyotei.com/"
+PUSH_ENABLED = "1"
+
+[observability]
+enabled = true

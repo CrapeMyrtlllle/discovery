@@ -1,0 +1,24 @@
+# スタート展示解析の置き場（2026/12/05）。名前 discovery-tenji。
+# 元は AI作業場\自動化スクリプト\cf\tenji-worker\。Pages リポジトリの .github/tenji-worker/ に置くと、
+# .github/workflows/tenji-worker.yml が wrangler で送る。
+# 置くのは、パソコンが管理パスワードで暗号化したファイルだけ（ここでは中身を読めない）。2日より前の分は消す。
+name = "discovery-tenji"
+main = "index.js"
+compatibility_date = "2026-11-25"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "TenjiStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TenjiStore"]
+
+# 置く係の合言葉の SHA-256（合言葉そのものは %USERPROFILE%\.boatrace_dashboard\tenji_upload_token.txt。ここには書かない）
+[vars]
+TOKEN_HASH = "6b4700362332095bb611c8fd266011eff56ab129a08532c3ff12e368f058a432"
+KEEP_DAYS = "2"
+
+[observability]
+enabled = true
