@@ -1,0 +1,30 @@
+# Discord の会員ロールの Worker。名前 discovery-discord（2026-12-10）。
+# Worker のシークレットに入れる（このファイルには書かない。本人が Cloudflare の画面か wrangler secret put で入れる）:
+#   DISCORD_PUBLIC_KEY（Discord の Public Key）・BOT_TOKEN（ボットのトークン）・ADMIN_TOKEN（PC から送るときの管理の鍵）・NTFY_TOPIC（スマホの知らせの送り先）
+name = "discovery-discord"
+main = "index.js"
+compatibility_date = "2026-11-25"
+workers_dev = true
+
+# 台帳（Durable Object 1つ・SQLite）
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "DiscordStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DiscordStore"]
+
+# 毎日 日本時間 0:45（UTC 15:45）に、有効な月が過ぎた人のロールを外す
+[triggers]
+crons = ["45 15 * * *"]
+
+# Discord の ID（秘密ではない）。ユーザーの作業.md の4で入れる
+[vars]
+GUILD_ID = "1351393188316839947"
+ROLE_ID = ""                    # 空なら下の名前で探す
+ROLE_NAME = "Discovery会員"     # Discord のロールの名前と同じにする（名前を変えたらここも直す）
+GUIDE_CHANNEL_ID = "1580521818241106002"
+
+[observability]
+enabled = true

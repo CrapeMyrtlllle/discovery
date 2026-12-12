@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>管理</title>
+<style>
+:root { color-scheme: light; --page:#eef3f8; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --ring:rgba(11,11,11,.12); --accent:#2a78d6; --bad:#d03b3b; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --ring:rgba(255,255,255,.12); --accent:#3987e5; --bad:#e66767; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--page); color:var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; padding:16px; }
+form { width:100%; max-width:360px; background:var(--surface); border:1px solid var(--ring); border-radius:12px; padding:24px 20px; }
+h1 { font-size:18px; margin:0 0 6px; }
+p { color:var(--ink2); font-size:13px; margin:0 0 16px; line-height:1.6; }
+input[type=password] { width:100%; font-size:16px; padding:10px 12px; border:1px solid var(--ring); border-radius:8px; background:var(--page); color:var(--ink); }
+label { display:flex; gap:6px; align-items:center; font-size:13px; color:var(--ink2); margin:10px 0 14px; }
+button { width:100%; font-size:15px; font-weight:700; padding:10px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+.back { display:inline-block; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--ink2); text-decoration:none; }
+.back:hover { color:var(--accent); }
+#msg { min-height:20px; font-size:13px; color:var(--bad); margin-top:10px; }
+/* 記憶したパスワードがあるときは、開くまで入力画面を見せない(ページ切り替えのたびに一瞬出るのを防ぐ。2026/11/27) */
+html.auto body { visibility:hidden; }
+</style>
+<script>try { if (localStorage.getItem('apw')) document.documentElement.classList.add('auto'); } catch (e) {}</script>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <a class="back" id="back" href="../" style="display:none">← 戻る</a>
+  <h1>管理</h1>
+  <p>管理用のページです。</p>
+  <input id="pw" type="password" placeholder="パスワード" aria-label="パスワード" autofocus>
+  <label><input id="keep" type="checkbox" checked> このパスワードを記憶する</label>
+  <button id="go" type="submit">開く</button>
+  <div id="msg" role="alert"></div>
+</form>
+<script>
+const ENC = {"s": "O66QmXZRFZZL9gtk3UBung==", "i": "8d/KWFEMT1gKUKl2", "c": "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", "n": 300000};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function open_(pw) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(ENC.s), iterations: ENC.n, hash: 'SHA-256' },
+    km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(ENC.i) }, key, b64(ENC.c));
+  const html = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  document.open(); document.write(html); document.close();
+}
+const f = document.getElementById('f'), go = document.getElementById('go'), msg = document.getElementById('msg');
+async function tryOpen(pw, remember) {
+  go.disabled = true; msg.textContent = '';
+  try {
+    await open_(pw);
+    try { remember ? localStorage.setItem('apw', pw) : localStorage.removeItem('apw'); } catch (e) {}
+  } catch (e) {
+    try { localStorage.removeItem('apw'); } catch (e2) {}
+    document.documentElement.classList.remove('auto');  // 開けなかったときだけ入力画面を出す
+    go.disabled = false;
+    msg.textContent = (window.crypto && crypto.subtle && window.DecompressionStream)
+      ? 'パスワードが違います。' : 'このブラウザでは開けません。最新のブラウザでお試しください。';
+  }
+}
+// 戻る(2026/11/26 ユーザー指定): サイトの中から来たときは前のページへ、それ以外(直接開いた・外から来た)はトップへ
+document.getElementById('back').addEventListener('click', e => {
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (e2) {}
+});
+f.addEventListener('submit', e => { e.preventDefault(); tryOpen(document.getElementById('pw').value.trim(), document.getElementById('keep').checked); });
+try { const saved = localStorage.getItem('apw'); if (saved) tryOpen(saved, true); } catch (e) {}
+</script>
+</body>
+</html>
