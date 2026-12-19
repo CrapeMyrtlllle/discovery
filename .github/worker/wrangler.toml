@@ -1,0 +1,28 @@
+# 速報の取得（Cloudflare Workers・2026-12-01〜）。設計: docs\superpowers\specs\2026-12-01-live-workers-design.md
+# 元は AI作業場\自動化スクリプト\cf\live-worker\。Pages リポジトリの .github/worker/ に置くと、
+# .github/workflows/live-worker.yml が wrangler で送る。
+name = "discovery-live"
+main = "index.js"
+compatibility_date = "2026-11-25"
+workers_dev = true
+
+# 1分おき（日本時間 7〜23時だけ中身が動く。外は index.js ですぐ終わる）
+[triggers]
+crons = ["* * * * *"]
+
+# 状態とファイルの置き場所（Durable Object 1つ・SQLite）。KV は読めるまで最大60秒ずれるので使わない
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "LiveStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveStore"]
+
+# 見張り役(ntfy)と Discord の送る係を本当に送るか。"0"＝練習モード(送ったつもりで記録だけ)。
+# GitHub Actions のループを止めるとき(段5)に "1" にする(二重に送らないため)。鍵は Worker のシークレット NTFY_TOPIC・DISCORD_CONF
+[vars]
+SEND = "1"   # 2026/12/01 20:00 段5で本番モードに
+
+[observability]
+enabled = true
