@@ -1,0 +1,31 @@
+{
+  "id": "/ai2card/",
+  "name": "Discovery AI予想",
+  "short_name": "AI予想",
+  "lang": "ja",
+  "start_url": "/ai2card/",
+  "scope": "/ai2card/",
+  "display": "standalone",
+  "theme_color": "#101D35",
+  "background_color": "#101D35",
+  "icons": [
+    {
+      "src": "/ai2card/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ai2card/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ai2card/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1530">
+<title>メダルボートレース</title>
+<style>
+:root{--bg:#0b1530;--panel:#14224a;--panel2:#1c2f62;--gold:#ffc83d;--gold2:#ffe9a3;--txt:#eef2ff;--sub:#9fb0d8;--red:#ff5a5a;--ok:#3ddc97;
+--b1:#ffffff;--b2:#222222;--b3:#e8383d;--b4:#2a6ff0;--b5:#f5d90a;--b6:#20a64b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1d3577 0,var(--bg) 60%);color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh;padding-bottom:84px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(#0b1530f0,#0b1530d0);backdrop-filter:blur(6px);padding:10px 14px 8px;border-bottom:1px solid #ffffff14}
+.wallet{display:flex;align-items:center;gap:10px}
+.coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold) 45%,#c98a00);box-shadow:0 0 12px #ffc83d80;display:grid;place-items:center;font-weight:900;color:#7a4b00;font-size:15px}
+.medals{font-size:28px;font-weight:900;color:var(--gold);letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.medals small{font-size:13px;color:var(--sub);font-weight:600;margin-left:2px}
+.title{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:99px;background:#ffc83d22;color:var(--gold2);border:1px solid #ffc83d55;font-weight:700}
+.clock{font-size:11px;color:var(--sub);margin-top:2px}
+main{padding:12px 12px 0;max-width:560px;margin:0 auto}
+h2{font-size:15px;margin:14px 2px 8px;color:var(--sub);font-weight:700}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-bottom:10px;border:1px solid #ffffff10}
+.vrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.vname{font-size:18px;font-weight:800;min-width:4.5em}
+.grade{font-size:10px;padding:2px 6px;border-radius:5px;background:#ffffff1a;color:var(--sub);margin-left:4px;vertical-align:2px}
+.grade.SG{background:#ffc83d;color:#3a2600}.grade.G1{background:#ff6b6b;color:#fff}.grade.G2{background:#a66bff;color:#fff}.grade.G3{background:#3aa0ff;color:#fff}
+.vsub{font-size:12px;color:var(--sub)}
+.next{margin-left:auto;text-align:right;font-size:13px}
+.cd{font-variant-numeric:tabular-nums;font-weight:800}
+.cd.hot{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.races{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rbtn{background:var(--panel2);border-radius:12px;padding:10px 6px;text-align:center;border:1px solid #ffffff12}
+.rbtn b{display:block;font-size:17px}
+.rbtn span{font-size:12px;color:var(--sub)}
+.rbtn.open{border-color:#ffc83d88;box-shadow:inset 0 0 0 1px #ffc83d44}
+.rbtn.done span{color:#7f8fb8}
+.back{color:var(--sub);font-size:14px;padding:6px 2px}
+.boat{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font-weight:900;font-size:14px;flex:none}
+.k1{background:var(--b1);color:#111}.k2{background:var(--b2);color:#fff;border:1px solid #666}.k3{background:var(--b3);color:#fff}.k4{background:var(--b4);color:#fff}.k5{background:var(--b5);color:#111}.k6{background:var(--b6);color:#fff}
+.entry{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #ffffff0d;font-size:14px}
+.entry:last-child{border:0}
+.entry .ex{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums;font-size:13px}
+.entry .ex.top{color:var(--gold);font-weight:800}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}
+.tabs button{flex:1;padding:9px 0;border-radius:10px;background:var(--panel2);font-weight:700;font-size:14px;color:var(--sub)}
+.tabs button.on{background:var(--gold);color:#3a2600}
+.pickrow{display:flex;align-items:center;gap:6px;margin:6px 0}
+.pickrow label{width:2.6em;font-size:13px;color:var(--sub)}
+.pk{width:40px;height:40px;border-radius:10px;font-weight:900;font-size:17px;opacity:.35;transition:.12s}
+.pk.on{opacity:1;transform:scale(1.07);box-shadow:0 0 0 2px var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border-radius:99px;padding:6px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.chip b{color:var(--gold)}
+.mult{display:flex;gap:6px}
+.mult button{flex:1;background:var(--panel2);border-radius:9px;padding:8px 0;font-weight:700;font-size:13px}
+.mult button.on{background:#ffc83d33;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px}
+.sum .big{font-size:22px;font-weight:900;color:var(--gold)}
+.buy{width:100%;padding:15px 0;border-radius:14px;font-size:18px;font-weight:900;color:#3a2600;background:linear-gradient(#ffe48a,#ffb800);box-shadow:0 4px 0 #a66f00,0 0 20px #ffc83d55}
+.buy:active{transform:translateY(3px);box-shadow:0 1px 0 #a66f00}
+.buy:disabled{filter:grayscale(1);opacity:.45;box-shadow:none}
+.note{font-size:12px;color:var(--sub);line-height:1.6}
+.tk{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff0d;font-size:14px}
+.tk:last-child{border:0}
+.tk .r{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.st-won{color:var(--gold);font-weight:900}.st-lost{color:#7f8fb8}.st-refund{color:var(--ok)}.st-pending{color:var(--sub)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+.stats div{background:var(--panel2);border-radius:10px;padding:8px 2px}
+.stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stats span{font-size:11px;color:var(--sub)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1530f5;border-top:1px solid #ffffff18;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;padding:12px 0 14px;font-size:13px;font-weight:700;color:var(--sub)}
+nav button.on{color:var(--gold)}
+nav .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;margin-left:4px}
+footer{text-align:center;font-size:11px;color:#6f7fa8;padding:20px 16px}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;transition:.3s;pointer-events:none}
+/* 演出 */
+#fx{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#000a;overflow:hidden}
+#fx.show{display:grid}
+.drop{position:absolute;top:-40px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold) 45%,#c98a00);box-shadow:0 0 8px #ffc83d;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.win{position:relative;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.win .lbl{font-size:22px;font-weight:900;letter-spacing:4px;color:var(--gold2);text-shadow:0 0 14px #ffc83d}
+.win .amt{font-size:64px;font-weight:900;color:var(--gold);text-shadow:0 0 24px #ffc83d,0 4px 0 #8a5a00}
+.win .sub{font-size:14px;color:#fff;margin-top:4px}
+.win.lv3 .lbl{font-size:30px;animation:rainbow 1s linear infinite}
+@keyframes rainbow{0%{color:#ff7a7a}33%{color:#ffe36b}66%{color:#7affc0}100%{color:#ff7a7a}}
+.win button{margin-top:18px;padding:10px 22px;border-radius:99px;background:#ffffff22;font-weight:700}
+/* レース再現 */
+#rp{position:fixed;inset:0;z-index:25;background:#06102bf2;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#rp.show{display:flex}
+#rp canvas{width:100%;max-width:520px;border-radius:14px;background:#0f3a6b}
+#rp .call{min-height:2.4em;font-size:18px;font-weight:900;margin:12px 0 4px;text-align:center}
+#rp .res{font-size:14px;color:var(--sub);min-height:1.5em}
+#rp .ctl{display:flex;gap:10px;margin-top:12px}
+#rp .ctl button{padding:10px 20px;border-radius:99px;background:#ffffff22;font-weight:700}
+.empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <div class="wallet">
+    <div class="coin">M</div>
+    <div><div class="medals" id="medals">0<small>枚</small></div><div class="clock" id="clock"></div></div>
+    <div class="title" id="title"></div>
+  </div>
+</header>
+<main id="view"></main>
+<footer>メダルはゲーム内だけのものです。換金や賞品とは交換できません。<br>精算は実際の確定払戻金で行います。オッズは取得時点の目安です。</footer>
+<nav>
+  <button id="nav-race" class="on">🏁 レース</button>
+  <button id="nav-mine">🎫 マイ舟券<span id="badge"></span></button>
+</nav>
+<div id="fx"></div>
+<div id="rp"><canvas id="cv" width="520" height="300"></canvas><div class="call" id="call"></div><div class="res" id="res"></div><div class="ctl"><button id="rp-again">もう一度</button><button id="rp-close">閉じる</button></div></div>
+<div class="toast" id="toast" style="opacity:0"></div>
+
+<script type="module">
+import { UNIT, expand, canBuy, settle, ranking3, odds3, loadState, refill, stats, pendingDays, titleFor, fanfare, replay } from './core.js';
+
+const Q = new URLSearchParams(location.search);
+const BASE = Q.get('base') || 'https://discovery-live.crapemyrtlllle.workers.dev/live/';
+const KEY = 'medal-v1';
+// 試験用: ?now=YYYYMMDD-HHMM でその時刻から時計を進める
+const SHIFT = (() => {
+  const m = (Q.get('now') || '').match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)$/);
+  return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] - 9, +m[5]) - Date.now() : 0;
+})();
+function jst() {
+  const t = new Date(Date.now() + SHIFT + 9 * 3600e3), p = n => String(n).padStart(2, '0');
+  return { ymd: `${t.getUTCFullYear()}${p(t.getUTCMonth() + 1)}${p(t.getUTCDate())}`, hm: `${p(t.getUTCHours())}:${p(t.getUTCMinutes())}`,
+    sec: t.getUTCHours() * 3600 + t.getUTCMinutes() * 60 + t.getUTCSeconds(), hms: `${p(t.getUTCHours())}:${p(t.getUTCMinutes())}:${p(t.getUTCSeconds())}` };
+}
+
+// ---- 保存 ----
+let raw = null;
+try { raw = localStorage.getItem(KEY); } catch (e) { /* 使えなければメモリだけ */ }
+let S = loadState(raw);
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても続ける */ } }
+
+// ---- データ ----
+const results = {};   // ymd → results json
+let today = null, odds = null, lastFetch = null;
+async function getJSON(name) {
+  const r = await fetch(BASE + name + (BASE.startsWith('http') ? '?t=' + Date.now() : ''), { cache: 'no-store' });
+  if (!r.ok) throw new Error(name + ' ' + r.status);
+  return r.json();
+}
+async function refresh() {
+  try {
+    const lt = await getJSON('latest.json');
+    results[lt.date] = await getJSON(lt.file);
+    today = lt.date;
+  } catch (e) { /* 次の回に取り直す */ }
+  try {
+    const ol = await getJSON('odds_latest.json');
+    odds = ol.date === today ? await getJSON(ol.file) : null;
+  } catch (e) { odds = null; }
+  for (const d of pendingDays(S.tickets)) {
+    if (results[d] && results[d] !== undefined && d === today) continue;
+    try { results[d] = await getJSON(`results_${d}.json`); } catch (e) { /* 残っていなければ結果待ちのまま */ }
+  }
+  lastFetch = jst().hms;
+  settleAll();
+  render();
+}
+const venue = (ymd, jo) => ((results[ymd] || {}).venues || {})[jo];
+const raceOf = (ymd, jo, rno) => ((venue(ymd, jo) || {}).races || {})[String(rno)];
+const preOf = (jo, rno) => (((results[today] || {}).pre || {})[jo] || {})[String(rno)];
+const oddsOf = (jo, rno) => (((odds || {}).v || {})[jo] || {})[String(rno)];
+
+// ---- 精算 ----
+const queue = [];
+function settleAll() {
+  let changed = false;
+  for (const t of S.tickets) {
+    if (t.state && t.state !== 'pending') continue;
+    const r = settle(t, raceOf(t.ymd, t.jo, t.rno));
+    if (r.state === 'pending') continue;
+    t.state = r.state; t.back = r.back; S.medals += r.back; changed = true;
+    if (r.state === 'won') queue.push(t);
+  }
+  if (S.medals <= 0 && !S.zeroYmd && !S.tickets.some(t => !t.state || t.state === 'pending')) { S.zeroYmd = jst().ymd; changed = true; }
+  if (changed) save();
+  if (queue.length && !fxOn) celebrate();
+}
+
+// ---- 画面 ----
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const B = n => `<span class="boat k${n}">${n}</span>`;
+const comboHTML = c => String(c).split('-').map(n => B(n)).join('');
+const TYPE = { tan: '単勝', '2t': '2連単', '3t': '3連単' };
+const nm = s => String(s || '').replace(/[\s\u3000]+/g, ' ').trim();
+let screen = { tab: 'race', jo: null, rno: null };
+let buy = { type: '3t', picks: [[], [], []], mult: 1 };
+
+function header() {
+  $('medals').innerHTML = `${S.medals.toLocaleString()}<small>枚</small>`;
+  $('title').textContent = titleFor(S.medals);
+  $('clock').textContent = lastFetch ? `更新 ${lastFetch}` : '読み込み中…';
+  const n = S.tickets.filter(t => !t.state || t.state === 'pending').length;
+  $('badge').innerHTML = n ? `<span class="badge">${n}</span>` : '';
+  $('nav-race').classList.toggle('on', screen.tab === 'race');
+  $('nav-mine').classList.toggle('on', screen.tab === 'mine');
+}
+function secsLeft(dl) {
+  if (!/^\d{1,2}:\d{2}$/.test(dl || '')) return null;
+  const [h, m] = dl.split(':').map(Number);
+  return h * 3600 + m * 60 - jst().sec;
+}
+function cdText(dl) {
+  const s = secsLeft(dl);
+  if (s === null) return esc(dl || '');
+  if (s <= 0) return '締切';
+  if (s <= 300) return `<span class="cd hot" data-dl="${dl}">あと${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>`;
+  return `<span class="cd" data-dl="${dl}">${dl}締切</span>`;
+}
+function gradeTag(g) {
+  const k = { SG: 'SG', G1: 'G1', G2: 'G2', G3: 'G3', PG1: 'G1' }[g] || '';
+  return g && g !== 'IP' && g !== 'IP2' ? `<span class="grade ${k}">${esc(g)}</span>` : '';
+}
+
+function viewVenues() {
+  const d = results[today];
+  if (!d) return `<div class="empty">今日の開催データを読み込んでいます…<br>しばらく待っても出ないときは、時間をおいて開き直してください。</div>`;
+  const now = jst();
+  const list = Object.entries(d.venues).map(([jo, v]) => {
+    const i = (v.deadlines || []).findIndex(dl => canBuyNow(dl));
+    return { jo, v, i };
+  }).sort((a, b) => (a.i < 0) - (b.i < 0) || ((a.v.deadlines[a.i] || '') < (b.v.deadlines[b.i] || '') ? -1 : 1));
+  return `<h2>今日の開催（${today.slice(4, 6)}/${today.slice(6)}）</h2>` + list.map(({ jo, v, i }) => `
+    <div class="card"><button class="vrow" data-jo="${jo}">
+      <div><div class="vname">${esc(v.name)}${gradeTag(v.grade)}</div><div class="vsub">${esc(v.day)}${v.nighter ? '・ナイター' : ''}</div></div>
+      <div class="next">${i >= 0 ? `<b>${i + 1}R</b> ${cdText(v.deadlines[i])}` : '<span class="vsub">本日終了</span>'}</div>
+    </button></div>`).join('');
+}
+
+function viewRaces(jo) {
+  const v = venue(today, jo);
+  if (!v) return viewVenues();
+  const now = jst();
+  const cells = Array.from({ length: 12 }, (_, k) => {
+    const rno = k + 1, dl = (v.deadlines || [])[k], r = (v.races || {})[rno];
+    const open = canBuyNow(dl), done = r && r.done;
+    const mine = S.tickets.some(t => t.ymd === today && t.jo === jo && t.rno === rno);
+    const lbl = open ? cdText(dl) : done ? (r.status === '確定' ? `${(replay(r) || { order: [] }).order.slice(0, 3).join('-')}` : esc(r.status)) : esc(dl || '—');
+    return `<button class="rbtn ${open ? 'open' : done ? 'done' : ''}" data-rno="${rno}"><b>${rno}R${mine ? ' 🎫' : ''}</b><span>${lbl}</span></button>`;
+  }).join('');
+  return `<button class="back" data-go="venues">‹ 開催一覧</button><h2>${esc(v.name)} ${gradeTag(v.grade)} ${esc(v.title)}</h2><div class="races">${cells}</div>`;
+}
+
+// 今日のデータで、締切前のときだけ買える
+const canBuyNow = dl => today === jst().ymd && canBuy(dl, jst().hm);
+function viewRace(jo, rno) {
+  const v = venue(today, jo), r = raceOf(today, jo, rno), dl = ((v || {}).deadlines || [])[rno - 1];
+  const pre = preOf(jo, rno) || {}, names = pre.nm || {};
+  const exs = Object.values(pre.ex || {}).map(Number).filter(x => x > 0), best = exs.length ? Math.min(...exs) : null;
+  const entries = [1, 2, 3, 4, 5, 6].map(b => {
+    const ex = (pre.ex || {})[b];
+    return `<div class="entry">${B(b)}<span>${esc(nm(names[b])) || `${b}号艇`}</span><span class="ex ${ex && Number(ex) === best ? 'top' : ''}">${ex ? '展示 ' + ex : ''}</span></div>`;
+  }).join('');
+  const head = `<button class="back" data-go="races">‹ ${esc(v.name)}</button><h2>${esc(v.name)} ${rno}R　${cdText(dl)}</h2><div class="card">${entries}${names[1] ? '' : '<div class="note">選手名と展示タイムは締切の少し前に出ます。</div>'}</div>`;
+  if (!canBuyNow(dl)) {
+    const rp = replay(r);
+    const mine = S.tickets.filter(t => t.ymd === today && t.jo === jo && t.rno === rno);
+    return head + `<div class="card">${rp ? `<div>結果 ${rp.order.slice(0, 3).map(B).join('')} <b>${esc(rp.kimarite)}</b></div>
+      <div class="note">3連単 ${((r.pay || {})['3t'] || []).map(p => `${esc(p[0])} ${Number(p[1]).toLocaleString()}円`).join('／')}</div>
+      <button class="buy" style="margin-top:10px" data-replay="${jo}-${rno}">▶ レースを見る</button>` : `<div class="note">${r && r.status ? esc(r.status) : '締切を過ぎました。結果を待っています。'}</div>`}</div>`
+      + (mine.length ? `<h2>このレースの舟券</h2><div class="card">${mine.map(tkHTML).join('')}</div>` : '');
+  }
+  const combos = expand(buy.type, buy.picks), per = UNIT * buy.mult, total = combos.length * per;
+  const n = { tan: 1, '2t': 2, '3t': 3 }[buy.type];
+  const rows = [0, 1, 2].slice(0, n).map(i => `<div class="pickrow"><label>${i + 1}着</label>${[1, 2, 3, 4, 5, 6].map(b =>
+    `<button class="pk k${b} ${buy.picks[i].includes(b) ? 'on' : ''}" data-pick="${i}-${b}">${b}</button>`).join('')}</div>`).join('');
+  const od = oddsOf(jo, rno), rk = ranking3(od).slice(0, 10);
+  const oddsBox = buy.type === '3t' ? `<div class="card"><div class="note" style="margin-bottom:6px">3連単 人気順${od && od.t ? `（${esc(od.t)}時点）` : ''}　タップで選べます</div>${rk.length ? `<div class="chips">${rk.map((x, i) =>
+    `<button class="chip" data-combo="${x.combo}">${i + 1}. ${x.combo} <b>${x.odds.toFixed(1)}</b></button>`).join('')}</div>` : '<div class="note">オッズ取得前</div>'}</div>` : '';
+  const one = combos.length === 1 && buy.type === '3t' ? odds3(od, combos[0]) : null;
+  return head + oddsBox + `<div class="card">
+    <div class="tabs">${Object.entries(TYPE).map(([k, l]) => `<button class="${buy.type === k ? 'on' : ''}" data-type="${k}">${l}</button>`).join('')}</div>
+    ${rows}
+    <div class="note" style="margin:8px 0 4px">1点あたり</div>
+    <div class="mult">${[1, 2, 5, 10].map(m => `<button class="${buy.mult === m ? 'on' : ''}" data-mult="${m}">${UNIT * m}枚</button>`).join('')}</div>
+    <div class="sum"><span>${combos.length}点${one ? `（${one.toFixed(1)}倍 → 当たれば約${Math.floor(one * per).toLocaleString()}枚）` : ''}</span><span class="big">${total.toLocaleString()}枚</span></div>
+    <button class="buy" id="buy" ${!combos.length || total > S.medals ? 'disabled' : ''}>${total > S.medals ? 'メダルが足りません' : 'この舟券を買う'}</button>
+  </div>`;
+}
+
+function tkHTML(t) {
+  const v = venue(t.ymd, t.jo), name = v ? v.name : t.jo;
+  const st = t.state || 'pending';
+  const right = st === 'won' ? `<span class="st-won">+${t.back.toLocaleString()}</span>` : st === 'lost' ? '<span class="st-lost">ハズレ</span>'
+    : st === 'refund' ? `<span class="st-refund">返還 ${t.back}</span>` : '<span class="st-pending">結果待ち</span>';
+  const canReplay = st === 'won' || st === 'lost';
+  return `<div class="tk"><div><div class="note">${t.ymd.slice(4, 6)}/${t.ymd.slice(6)} ${esc(name)} ${t.rno}R・${TYPE[t.type]}・${t.medals}枚</div><div>${comboHTML(t.combo)}</div></div>
+    <div class="r">${right}${canReplay ? `<br><button class="note" data-replay="${t.jo}-${t.rno}-${t.ymd}">▶ 再現</button>` : ''}</div></div>`;
+}
+
+function viewMine() {
+  const s = stats(S.tickets);
+  const list = [...S.tickets].reverse().slice(0, 200);
+  return `<h2>成績</h2><div class="card stats">
+    <div><b>${s.bet.toLocaleString()}</b><span>賭けた</span></div>
+    <div><b>${s.back.toLocaleString()}</b><span>払戻</span></div>
+    <div><b style="color:${s.rate >= 1 ? 'var(--gold)' : 'inherit'}">${s.rate === null ? '—' : Math.round(s.rate * 100) + '%'}</b><span>回収率</span></div></div>
+    <h2>マイ舟券</h2><div class="card">${list.length ? list.map(tkHTML).join('') : '<div class="empty">まだ舟券がありません。<br>レースを選んで買ってみましょう。</div>'}</div>
+    ${S.medals <= 0 ? '<div class="note" style="text-align:center">メダルが0になりました。明日になると100枚もらえます。</div>' : ''}`;
+}
+
+function render() {
+  header();
+  let h;
+  if (screen.tab === 'mine') h = viewMine();
+  else if (screen.jo && screen.rno && venue(today, screen.jo)) h = viewRace(screen.jo, screen.rno);
+  else if (screen.jo && venue(today, screen.jo)) h = viewRaces(screen.jo);
+  else h = viewVenues();
+  $('view').innerHTML = h;
+}
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1800); }
+
+// ---- 操作 ----
+document.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return;
+  const d = el.dataset;
+  if (el.id === 'nav-race') { screen = { tab: 'race', jo: null, rno: null }; }
+  else if (el.id === 'nav-mine') { screen = { ...screen, tab: 'mine' }; }
+  else if (d.jo) { screen = { tab: 'race', jo: d.jo, rno: null }; }
+  else if (d.rno) { screen.rno = +d.rno; buy = { type: '3t', picks: [[], [], []], mult: buy.mult }; }
+  else if (d.go === 'venues') { screen = { tab: 'race', jo: null, rno: null }; }
+  else if (d.go === 'races') { screen.rno = null; }
+  else if (d.type) { buy.type = d.type; }
+  else if (d.mult) { buy.mult = +d.mult; }
+  else if (d.pick) { const [i, b] = d.pick.split('-').map(Number); const p = buy.picks[i]; buy.picks[i] = p.includes(b) ? p.filter(x => x !== b) : [...p, b]; }
+  else if (d.combo) { buy.type = '3t'; buy.picks = d.combo.split('-').map(n => [+n]); }
+  else if (d.replay) { const [jo, rno, ymd] = d.replay.split('-'); openReplay(ymd || today, jo, +rno); return; }
+  else if (el.id === 'buy') { doBuy(); return; }
+  else return;
+  render();
+  if (d.jo || d.rno || d.go || el.id.startsWith('nav')) scrollTo(0, 0);
+});
+
+function doBuy() {
+  const { jo, rno } = screen, v = venue(today, jo), dl = (v.deadlines || [])[rno - 1];
+  if (!canBuyNow(dl)) { toast('締切を過ぎました'); render(); return; }
+  const combos = expand(buy.type, buy.picks), per = UNIT * buy.mult, total = combos.length * per;
+  if (!combos.length || total > S.medals) return;
+  const g = Date.now().toString(36);
+  combos.forEach((combo, i) => S.tickets.push({ id: `${g}-${i}`, ymd: today, jo, rno, type: buy.type, combo, medals: per }));
+  S.medals -= total; S.zeroYmd = null;
+  save();
+  buy.picks = [[], [], []];
+  toast(`${combos.length}点 ${total.toLocaleString()}枚 購入しました`);
+  render();
+}
+
+// ---- 的中の演出 ----
+let fxOn = false;
+function celebrate() {
+  const t = queue.shift(); if (!t) { fxOn = false; return; }
+  fxOn = true;
+  const lv = fanfare(t.back, t.medals), fx = $('fx'), v = venue(t.ymd, t.jo);
+  const n = [0, 14, 45, 140][lv];
+  let drops = '';
+  for (let i = 0; i < n; i++) drops += `<div class="drop" style="left:${Math.random() * 100}%;animation-duration:${1.2 + Math.random() * 1.8}s;animation-delay:${Math.random() * (lv === 3 ? 2.5 : 1)}s;transform:scale(${.6 + Math.random() * .8})"></div>`;
+  const lbl = ['', '的中', '大的中！', '超・万舟的中！！'][lv];
+  fx.innerHTML = drops + `<div class="win lv${lv}"><div class="lbl">${lbl}</div><div class="amt">+${t.back.toLocaleString()}</div>
+    <div class="sub">${esc(v ? v.name : '')} ${t.rno}R ${TYPE[t.type]} ${esc(t.combo)}・${(t.back / t.medals).toFixed(1)}倍</div>
+    <div><button id="fx-rp">▶ レースを見る</button> <button id="fx-ok">OK</button></div></div>`;
+  fx.classList.add('show');
+  if (navigator.vibrate) try { navigator.vibrate(lv >= 2 ? [80, 60, 80, 60, 200] : 60); } catch (e) {}
+  $('fx-ok').onclick = () => { fx.classList.remove('show'); celebrate(); };
+  $('fx-rp').onclick = () => { fx.classList.remove('show'); openReplay(t.ymd, t.jo, t.rno, () => celebrate()); };
+}
+
+// ---- レース再現（実際の進入・ST・決まり手・着順から作ったイメージ） ----
+let anim = null, rpDone = null, rpArgs = null;
+function openReplay(ymd, jo, rno, onClose) {
+  const r = raceOf(ymd, jo, rno), rp = replay(r);
+  if (!rp) { toast('このレースは再現できません'); if (onClose) onClose(); return; }
+  rpArgs = [ymd, jo, rno]; rpDone = onClose || null;
+  $('rp').classList.add('show');
+  const mine = new Set(S.tickets.filter(t => t.ymd === ymd && t.jo === jo && t.rno === rno).flatMap(t => t.combo.split('-').map(Number)));
+  play(rp, r, mine, venue(ymd, jo));
+}
+$('rp-again').onclick = () => openReplay(...rpArgs, rpDone);
+$('rp-close').onclick = () => { cancelAnimationFrame(anim); $('rp').classList.remove('show'); const f = rpDone; rpDone = null; if (f) f(); };
+
+const COL = ['', '#ffffff', '#222222', '#e8383d', '#2a6ff0', '#f5d90a', '#20a64b'];
+function play(rp, r, mine, v) {
+  cancelAnimationFrame(anim);
+  const cv = $('cv'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const boats = rp.lanes;   // 進入順（1コース→）
+  const fin = rp.order;     // 完走の着順
+  const rank = b => { const i = fin.indexOf(b); return i < 0 ? 6 : i; };
+  const stv = b => rp.st[b] ?? 0.2;
+  const T = 8000, t0 = performance.now();
+  // 楕円コース: 1周を 0..1 の角度で。スタートは下の直線、1マークは右端
+  const cx = W / 2, cy = H / 2, rx = W / 2 - 46, ry = H / 2 - 40;
+  const pos = (u, lane) => {   // u: 周回の進み（0=スタートライン）、lane: 内外
+    const off = 10 + lane * 7;
+    const a = Math.PI / 2 - u * 2 * Math.PI;   // 下中央から反時計回り…右へ進み1マーク(右)→上→2マーク(左)
+    return [cx + (rx - off) * Math.cos(a), cy + (ry - off) * Math.sin(a)];
+  };
+  const calls = [[0, `${esc(v.name)} ${r && rpArgs ? rpArgs[2] : ''}R スタート！`], [0.1, '1マーク！'], [0.18, `${rp.order[0]}号艇、${esc(rp.kimarite)}！`], [0.97, 'ゴール！']];
+  $('res').textContent = '';
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / T);
+    c.clearRect(0, 0, W, H);
+    // 水面とコース
+    c.fillStyle = '#0f3a6b'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#ffffff22'; c.lineWidth = 50; c.beginPath(); c.ellipse(cx, cy, rx - 28, ry - 28, 0, 0, 7); c.stroke();
+    c.fillStyle = '#ffb300'; [[cx + rx - 40, cy], [cx - rx + 40, cy]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); });
+    c.strokeStyle = '#ffffff66'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy + ry - 60); c.lineTo(cx, H); c.stroke();
+    // 各艇の位置: 序盤は ST で差、1マーク以降は最終の着順へ寄っていく
+    const lap = p * 2;   // 2周見せて、スタートラインでゴール
+    const mix = Math.max(0, Math.min(1, (p - 0.08) / 0.35));
+    boats.forEach((b, lane) => {
+      const early = -(stv(b) - 0.1) * 0.25 - lane * 0.004;
+      const late = (5 - rank(b)) * 0.035 - (rank(b) >= 6 ? 0.15 * p : 0);
+      const u = lap + early * (1 - mix) + late * mix;
+      const ln = lane * (1 - mix) + rank(b) * mix * 0.6;
+      const [x, y] = pos(u, ln);
+      if (mine.has(b)) { c.fillStyle = '#ffc83d66'; c.beginPath(); c.arc(x, y, 16, 0, 7); c.fill(); }
+      c.fillStyle = COL[b]; c.strokeStyle = b === 2 ? '#888' : '#00000055'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = [1, 5].includes(b) ? '#111' : '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b, x, y + 1);
+    });
+    const call = calls.filter(([q]) => p >= q).pop();
+    $('call').innerHTML = call ? call[1] : '';
+    if (p < 1) anim = requestAnimationFrame(frame);
+    else $('res').innerHTML = `着順 ${fin.slice(0, 3).map(b => `<span class="boat k${b}">${b}</span>`).join(' ')}　${esc(rp.kimarite)}　※実際の結果から作ったイメージです`;
+  }
+  anim = requestAnimationFrame(frame);
+}
+
+// ---- 起動 ----
+S = refill(S, jst().ymd); save();
+render();
+refresh();
+setInterval(refresh, 60e3);
+setInterval(() => {   // 締切の秒読み
+  document.querySelectorAll('[data-dl]').forEach(el => { const s = secsLeft(el.dataset.dl); if (s !== null && s <= 300) { el.outerHTML = cdText(el.dataset.dl); } });
+  if (screen.rno && screen.tab === 'race' && $('buy')) { const v = venue(today, screen.jo); if (v && !canBuyNow(v.deadlines[screen.rno - 1])) render(); }
+}, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>全場ライブ（個人用）</title>
+<style>
+  :root { --bg:#0e1116; --panel:#171b22; --line:#2a303a; --text:#e6e9ee; --sub:#8b94a3; --accent:#3b82f6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:"Noto Sans JP","Yu Gothic UI",sans-serif; font-size:14px; }
+  header { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center;
+    padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0; font-weight:700; }
+  header label, header button, header select { font:inherit; color:var(--text); }
+  button, select { background:#222833; border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .venues { display:flex; flex-wrap:wrap; gap:4px; }
+  .venues label { display:inline-flex; align-items:center; gap:3px; padding:2px 7px;
+    border:1px solid var(--line); border-radius:6px; cursor:pointer; user-select:none; color:var(--sub); }
+  .venues input { display:none; }
+  .venues label.on { color:#fff; background:#1e3a66; border-color:var(--accent); }
+  .venues label.kaisai::after { content:""; width:6px; height:6px; border-radius:50%; background:#22c55e; margin-left:2px; }
+  main { display:grid; gap:4px; padding:4px; grid-template-columns:repeat(var(--cols,4),1fr); }
+  .tile { position:relative; background:#000; border:1px solid var(--line); border-radius:4px; overflow:hidden; aspect-ratio:16/9; }
+  .tile iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .bar { position:absolute; left:0; top:0; z-index:2; display:flex; gap:4px; align-items:center;
+    padding:2px 4px; background:rgba(0,0,0,.6); border-bottom-right-radius:6px; }
+  .bar b { font-size:13px; padding:0 4px; }
+  .bar button { padding:0 6px; font-size:12px; line-height:20px; background:rgba(40,46,58,.9); }
+  .tile:not(:hover) .bar button { display:none; }
+  body.solo main { grid-template-columns:1fr; height:calc(100vh - 52px); }
+  body.solo .tile { display:none; }
+  body.solo .tile.big { display:block; aspect-ratio:auto; height:100%; }
+  .note { color:var(--sub); font-size:12px; }
+  .tile .play { display:none; position:absolute; inset:0; margin:auto; width:max-content; height:max-content; z-index:1;
+    font-size:15px; font-weight:700; padding:10px 22px; background:#222833; }
+  .tile.idle .play { display:block; }
+  .tile.idle iframe { visibility:hidden; }
+  #start { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; background:rgba(14,17,22,.82); text-align:center; padding:16px; }
+  #start button { font-size:20px; font-weight:700; padding:14px 32px; background:var(--accent); border:0; color:#fff; border-radius:10px; }
+  #start p { color:var(--sub); margin:0; }
+  #start.off { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>全場ライブ</h1>
+  <div class="venues" id="venues"></div>
+  <button id="today">今日の開催だけ</button>
+  <label title="開くたびに今日の開催の場だけを選ぶ"><input type="checkbox" id="auto"> 開くたびに自動</label>
+  <button id="all">全部</button>
+  <button id="none">全部外す</button>
+  <label>列 <select id="cols"></select></label>
+  <label title="同時に流す場の数。多いと読み込みが追いつかずエラーになる">同時に <select id="max"></select> 場</label>
+  <button id="reload">全部読み直す</button>
+  <span class="note">場名を押すと表示／非表示。映像の上の「拡大」で1場だけ大きく（Escで戻る）。緑の点＝今日の開催。音は映像の中のボタンで（1つ消すと次から全部音なしで始まる）。エラーが続くときは「同時に〇場」を減らす。待機中の場は「▶ 流す」で、いちばん前に始めた場と入れ替わる。</span>
+</header>
+<div id="start"><button id="go">▶ 映像を始める</button><p>ブラウザは、ページを一度押してからでないと映像を自動で流さないので、ここを押してください。</p></div>
+<main id="grid"></main>
+
+<script>
+// 公式の映像プレーヤーを場ごとに埋め込む
+const PLAYER = "https://front.player.boatrace-cdn.jp/player/live?service=boatcast&sourceType=mix&dvr=0&audioMode=0&autoplay=1&bitrate=low&stadium=";
+const JO = [["01","桐生","kiryu"],["02","戸田","toda"],["03","江戸川","edogawa"],["04","平和島","heiwajima"],
+  ["05","多摩川","tamagawa"],["06","浜名湖","hamanako"],["07","蒲郡","gamagori"],["08","常滑","tokoname"],
+  ["09","津","tsu"],["10","三国","mikuni"],["11","びわこ","biwako"],["12","住之江","suminoe"],
+  ["13","尼崎","amagasaki"],["14","鳴門","naruto"],["15","丸亀","marugame"],["16","児島","kojima"],
+  ["17","宮島","miyajima"],["18","徳山","tokuyama"],["19","下関","shimonoseki"],["20","若松","wakamatsu"],
+  ["21","芦屋","ashiya"],["22","福岡","fukuoka"],["23","唐津","karatsu"],["24","大村","omura"]];
+const KEY = "zenjo_live_v1";
+const st = Object.assign({ on: JO.map(j => j[0]), cols: 4, auto: true, max: 6 }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify({ on: st.on, cols: st.cols, auto: st.auto, max: st.max }));
+const $ = id => document.getElementById(id);
+const url = j => PLAYER + j[0] + j[2] + "&_=" + Date.now();
+
+function render() {
+  $("venues").innerHTML = JO.map(j =>
+    `<label class="${st.on.includes(j[0]) ? "on" : ""} ${kaisai.includes(j[0]) ? "kaisai" : ""}"><input type="checkbox" value="${j[0]}" ${st.on.includes(j[0]) ? "checked" : ""}>${j[1]}</label>`).join("");
+  const grid = $("grid");
+  const want = JO.filter(j => st.on.includes(j[0]));
+  // 外した場の映像は止める（消す）。残る場は読み直さない
+  [...grid.children].forEach(t => { if (!st.on.includes(t.dataset.jo)) { stop(t); t.remove(); } });
+  want.forEach((j, i) => {
+    let t = grid.querySelector(`[data-jo="${j[0]}"]`);
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "tile idle"; t.dataset.jo = j[0];
+      t.innerHTML = `<div class="bar"><b>${j[1]}</b><button data-a="big">拡大</button><button data-a="re">読み直す</button></div>
+        <button class="play" data-a="play">▶ 流す</button>
+        <iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
+  });
+  fill();
+  grid.style.setProperty("--cols", st.cols);
+  if (!grid.querySelector(".big")) document.body.classList.remove("solo");
+}
+
+$("cols").innerHTML = [1,2,3,4,5,6].map(n => `<option ${n == st.cols ? "selected" : ""}>${n}</option>`).join("");
+$("cols").onchange = e => { st.cols = +e.target.value; save(); render(); };
+$("venues").onchange = e => {
+  const v = e.target.value;
+  st.on = e.target.checked ? [...st.on, v] : st.on.filter(x => x !== v);
+  save(); render();
+};
+$("all").onclick = () => { st.on = JO.map(j => j[0]); save(); render(); };
+$("none").onclick = () => { st.on = []; save(); render(); };
+$("max").innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<option ${n == st.max ? "selected" : ""}>${n}</option>`).join("");
+$("max").onchange = e => { st.max = +e.target.value; save(); while (playing.length > st.max) stop(playing[playing.length - 1]); fill(); };
+$("reload").onclick = () => playing.forEach(t => { t.querySelector("iframe").src = "about:blank"; queue(t); });
+// 同時に流す数を st.max までに絞る。playing は始めた順。超えた場は待機（▶ 流す）
+const playing = [];
+function start(t, swap) {
+  if (playing.includes(t)) return;
+  if (playing.length >= st.max) { if (!swap) return; stop(playing[0]); }
+  playing.push(t); t.classList.remove("idle"); queue(t);
+}
+function stop(t) {
+  const i = playing.indexOf(t); if (i >= 0) playing.splice(i, 1);
+  const w = waiting.indexOf(t); if (w >= 0) waiting.splice(w, 1);
+  t.querySelector("iframe").src = "about:blank"; t.classList.add("idle");
+}
+function fill() { document.querySelectorAll(".tile.idle").forEach(t => start(t, false)); }
+// 一度にまとめて読むと映像の読み込みが時間切れになる（エラーコード6）ので、1場ずつ間をあけて読む
+const waiting = []; let timer = null, started = false;
+function queue(t) {
+  if (!waiting.includes(t)) waiting.push(t);
+  if (started && !timer) next();
+}
+$("go").onclick = () => { started = true; $("start").classList.add("off"); if (!timer) next(); };
+function next() {
+  const t = waiting.shift();
+  if (!t) { timer = null; return; }
+  if (t.isConnected) reload(t);
+  timer = setTimeout(next, 4000);
+}
+function reload(t) { const j = JO.find(x => x[0] === t.dataset.jo); t.querySelector("iframe").src = url(j); }
+$("grid").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const t = b.closest(".tile");
+  if (b.dataset.a === "play") start(t, true);
+  if (b.dataset.a === "re") { if (playing.includes(t)) reload(t); else start(t, true); }
+  if (b.dataset.a === "big") {
+    const solo = !t.classList.contains("big");
+    document.querySelectorAll(".tile.big").forEach(x => { x.classList.remove("big"); x.querySelector('[data-a="big"]').textContent = "拡大"; });
+    if (solo) { t.classList.add("big"); b.textContent = "戻る"; }
+    document.body.classList.toggle("solo", solo);
+  }
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { const b = document.querySelector('.tile.big [data-a="big"]'); if (b) b.click(); }
+});
+// 場ごとの配信予定（公式プレーヤーが読むもの。どこからでも読める）から今日の開催を調べる
+let kaisai = [];
+async function loadKaisai() {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 日本時間の今日
+  const res = await Promise.all(JO.map(async j => {
+    try {
+      const r = await fetch(`https://front.player.boatrace-cdn.jp/setting/live/${j[0]}${j[2]}/setting.json?t=${Date.now()}`);
+      const d = await r.json();
+      return Object.values(d).some(v => v && v.start_at && v.start_at.slice(0, 10) === today) ? j[0] : null;
+    } catch (e) { return null; }
+  }));
+  kaisai = res.filter(Boolean);
+}
+$("auto").checked = st.auto;
+$("auto").onchange = e => { st.auto = e.target.checked; save(); };
+$("today").onclick = async () => { await loadKaisai(); if (kaisai.length) { st.on = [...kaisai]; save(); } render(); };
+(async () => {
+  if (!st.auto) render(); // 自動のときは開催を調べてから映像を読む（関係ない場を読みに行かない）
+  await loadKaisai();
+  if (st.auto && kaisai.length) { st.on = [...kaisai]; save(); }
+  render();
+})();
+</script>
+</body>
+</html>

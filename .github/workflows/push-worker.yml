@@ -1,0 +1,46 @@
+# 通知の Worker（discovery-push）を Cloudflare に送る（2026/12/05）
+# Pages リポジトリの .github/workflows/push-worker.yml に置く（ユーザーが GitHub の画面で貼る）。member-worker.yml と同じ形。
+# PC の公開は履歴を作り直す形なので「.github/push-worker/ が変わったときだけ」の条件が効かない。
+# そこで main に置かれるたびに起動し、.github/push-worker/ の中身のハッシュが、送ってある Worker の /version と同じなら何もしない。
+# この Worker の /version は {"version":"…"} の形（JSON）で返すので、中の文字だけを取り出して比べる。
+# 鍵（VAPID_PRIVATE）はここでは入れない。ユーザーが Cloudflare の画面か wrangler secret put で自分で入れる。
+name: 通知の Worker を送る
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-worker
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: 中身が変わったか見る
+        id: v
+        run: |
+          H=$(cat .github/push-worker/index.js .github/push-worker/wrangler.toml | sha256sum | cut -c1-16)
+          NOW=$(curl -s --max-time 15 https://discovery-push.crapemyrtlllle.workers.dev/version | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
+          echo "hash=$H" >> "$GITHUB_OUTPUT"
+          if [ "$H" = "$NOW" ]; then echo "same=1" >> "$GITHUB_OUTPUT"; echo "同じ版なので送らない"; else echo "送る（今 $NOW → 新 $H）"; fi
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.same != '1'
+        with:
+          node-version: 22
+      - name: Cloudflare に送る
+        if: steps.v.outputs.same != '1'
+        working-directory: .github/push-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --var VERSION:${{ steps.v.outputs.hash }}
