@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>公式データ整理ツール</title>
+<style>
+:root{--ds-navy:#101D35;--ds-on-navy-3:#97A4BB;--ds-accent:#3977B8;--ds-accent-soft:#E6EEF8;--ds-bg:#F2F5F9;--ds-surface:#FFFFFF;
+--ds-ink:#182235;--ds-ink-sub:#56637A;--ds-ink-meta:#6E7A8E;--ds-line:#E3E8EF;--ds-head:#F7F9FC;--ds-err:#D64B4B;--ds-ok:#21865A;
+--ds-shadow:0 1px 2px rgba(16,29,53,.06);--font:"Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ds-bg);color:var(--ds-ink);font:500 14px/1.7 var(--font);letter-spacing:.02em}
+main{max-width:880px;padding:16px}
+.hero{background:var(--ds-navy);color:#fff;border-radius:8px;padding:16px 22px;margin-bottom:12px}
+.hero small{display:block;color:var(--ds-on-navy-3);font-size:11px;font-weight:700;letter-spacing:.12em}
+.hero h1{margin:2px 0 0;font-size:24px;font-weight:700;line-height:1.4}
+section{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:8px;box-shadow:var(--ds-shadow);padding:16px 20px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px;font-weight:700}
+p,li{margin:0 0 6px}
+ol{margin:0;padding-left:1.4em}
+a{color:var(--ds-accent)}
+.meta{color:var(--ds-ink-meta);font-size:12px}
+.drop{display:block;border:1px dashed #b9c6d8;border-radius:8px;background:var(--ds-head);padding:28px 16px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--ds-accent-soft);border-color:var(--ds-accent)}
+.drop strong{display:block;font-size:15px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:2px solid var(--ds-accent);outline-offset:2px}
+#progress{margin:12px 0 0;font-variant-numeric:tabular-nums;min-height:1.7em}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{font:700 14px/1.4 var(--font);border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--ds-accent);background:var(--ds-accent);color:#fff;transition:opacity .15s}
+button.sub{background:var(--ds-surface);color:var(--ds-ink-sub);border-color:var(--ds-line);font-weight:500}
+button:disabled{opacity:.4;cursor:default}
+button span{font-weight:500;font-variant-numeric:tabular-nums}
+.errs{color:var(--ds-err);font-size:12.5px;margin-top:8px}
+.errs:empty{display:none}
+.range{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 4px}
+.range label{display:flex;align-items:center;gap:6px;color:var(--ds-ink-sub);font-size:13px}
+input[type=date]{font:500 14px var(--font);height:34px;padding:0 8px;border:1px solid var(--ds-line);border-radius:8px;background:#fff;color:var(--ds-ink)}
+input[type=date]:focus{outline:2px solid var(--ds-accent);outline-offset:0}
+#rg-progress{margin-top:8px;min-height:1.7em;font-variant-numeric:tabular-nums}
+.drop{margin-top:12px}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--ds-ink-sub);font-size:13px}
+footer{color:var(--ds-ink-meta);font-size:11.5px;padding:4px 2px 24px}
+@media (max-width:760px){main{padding:12px}.hero h1{font-size:20px}section{padding:14px 14px}button{width:100%}}
+</style>
+</head>
+<body data-state="idle">
+<main>
+<div class="hero"><small>TOOL</small><h1>公式データ整理ツール</h1></div>
+
+<section id="range-sec" hidden>
+<h2>期間を選んでダウンロード</h2>
+<p class="meta" id="range-info"></p>
+<div class="range">
+<label>から <input type="date" id="from"></label>
+<label>まで <input type="date" id="to"></label>
+</div>
+<div class="btns">
+<button id="rg-B">番組表 CSV</button>
+<button id="rg-K">競走成績 CSV</button>
+<button id="rg-agg">データバンク形式の集計（zip）</button>
+<button id="rg-zip" class="sub">公式のファイル（lzh を zip にまとめたもの）</button>
+</div>
+<div id="rg-progress" class="meta" aria-live="polite"></div>
+<div id="rg-errors" class="errs"></div>
+</section>
+
+<section>
+<h2 id="own-h">手元のファイルを整理する</h2>
+<ol>
+<li>公式の<a href="https://www.boatrace.jp/owpc/pc/extra/data/download.html" target="_blank" rel="noopener">ダウンロードページ</a>から、番組表（<a href="https://www1.mbrace.or.jp/od2/B/dindex.html" target="_blank" rel="noopener">B</a>）と競走成績（<a href="https://www1.mbrace.or.jp/od2/K/dindex.html" target="_blank" rel="noopener">K</a>）の lzh ファイルを保存します。</li>
+<li>保存したファイルを下の枠に入れます。何日分でもまとめて入れられ、番組表と競走成績が混ざっていても大丈夫です。</li>
+<li>番組表と競走成績の CSV を、それぞれダウンロードします。</li>
+</ol>
+<p class="meta">入れたファイルはこの端末の中だけで処理します。どこにも送りません。</p>
+<label class="drop" id="drop">
+<strong>ここにファイルをドラッグ</strong>
+<span class="meta">または押して選ぶ（.lzh・展開した .TXT）</span>
+<input type="file" id="files" multiple accept=".lzh,.LZH,.txt,.TXT">
+</label>
+<div id="progress" aria-live="polite"></div>
+<div class="btns">
+<button id="dl-B" disabled>番組表 CSV <span></span></button>
+<button id="dl-K" disabled>競走成績 CSV <span></span></button>
+<button id="clear" class="sub" disabled>入れたファイルを消す</button>
+</div>
+<div id="errors" class="errs"></div>
+</section>
+
+<section>
+<details>
+<summary>❔ CSV の中身</summary>
+<p>1レースが1行です。期間の中の日を古い順に、同じ日の中はレースコード順に並べます（手元のファイルは、同じ日を2回入れても1回分にまとめます）。レースコード順に並べます。文字コードは UTF-8 です（Excel でもそのまま開けます）。</p>
+<p><b>番組表</b>：レースコード・タイトル・日次・レース日・レース場・レース回・レース名・距離・締切予定、続けて1〜6枠の 艇番・登録番号・選手名・年齢・支部・体重・級別・全国／当地の勝率と2連対率・モーター番号と2連対率・ボート番号と2連対率。</p>
+<p><b>競走成績</b>：レースコード・タイトル・日次・レース日・レース場・レース回・レース名・距離・天候・風向・風速・波の高さ・決まり手・各式の組番と払戻金と人気、続けて1〜6着の 着順・艇番・登録番号・選手名・モーター番号・ボート番号・展示タイム・進入コース・スタートタイミング・レースタイム。</p>
+<p><b>データバンク形式の集計</b>（競走成績から計算。zip の中に4つの CSV）：選手別成績（1人1行）・選手別_コース別・選手別_枠別・場別成績（場×条件：全体・風の向き・風速・波高・天候・レース番号・月）。数え方は Discovery のデータバンクと同じです。率は 0〜1 の小数、回収率は 1 が 100% です。</p>
+<p class="meta">レースコードは「年月日8桁＋場の英字3文字＋レース番号2桁」（例：20261214KRY01）です。</p>
+</details>
+</section>
+
+<footer>データの出典：BOAT RACE 公式の番組表・競走成績<br>Discovery</footer>
+</main>
+
+<script>
+// 公式データ整理ツール：LHA(.lzh)の展開(-lh5- と -lh0-)。外部ライブラリなし(2026/12/14)
+// lhaExtract(Uint8Array) -> [{name, data: Uint8Array}]。壊れたファイル・ほかの方式は Error を投げる。
+// ブラウザ(そのまま読み込む)と node(require)の両方で使う。
+(function (root) {
+  "use strict";
+
+  // LHA の CRC16(多項式 0xA001・初期値 0)
+  const CRC_TABLE = (function () {
+    const t = new Uint16Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xa001 : c >>> 1;
+      t[i] = c;
+    }
+    return t;
+  })();
+  function crc16(buf) {
+    let c = 0;
+    for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+    return c;
+  }
+
+  // 上位ビットから読む
+  function BitReader(buf, start, end) {
+    this.buf = buf; this.pos = start * 8; this.end = end * 8;
+  }
+  BitReader.prototype.peek16 = function () {
+    const b = this.buf, i = this.pos >>> 3, sh = this.pos & 7;
+    const v = ((b[i] | 0) << 16) | ((b[i + 1] | 0) << 8) | (b[i + 2] | 0);   // 範囲の外は 0
+    return (v >>> (8 - sh)) & 0xffff;
+  };
+  BitReader.prototype.get = function (n) {
+    if (n === 0) return 0;
+    const v = this.peek16() >>> (16 - n);
+    this.pos += n;
+    if (this.pos > this.end + 16) throw new Error("圧縮データが途中で切れています");
+    return v;
+  };
+
+  // 符号の長さから表を作る(同じ長さは番号順に符号を振る)。16ビット先読みで引く
+  function makeTable(lens) {
+    const count = new Uint16Array(17);
+    for (let i = 0; i < lens.length; i++) count[lens[i]]++;
+    count[0] = 0;
+    const next = new Uint32Array(18);
+    let code = 0;
+    for (let l = 1; l <= 16; l++) { code = (code + count[l - 1]) << 1; next[l] = code; }
+    // 長さの合計が合わない(壊れている)
+    let sum = 0;
+    for (let l = 1; l <= 16; l++) sum += count[l] << (16 - l);
+    if (sum !== 65536) throw new Error("符号の表が壊れています");
+    const sym = new Uint16Array(65536), len = new Uint8Array(65536);
+    for (let s = 0; s < lens.length; s++) {
+      const l = lens[s];
+      if (!l) continue;
+      const c = next[l]++, from = c << (16 - l), n = 1 << (16 - l);
+      sym.fill(s, from, from + n); len.fill(l, from, from + n);
+    }
+    return { sym, len };
+  }
+  function constTable(s) { return { single: s }; }
+  function decodeSym(br, t) {
+    if (t.single !== undefined) return t.single;
+    const k = br.peek16();
+    br.pos += t.len[k];
+    return t.sym[k];
+  }
+
+  const NC = 510, NT = 19, TBIT = 5, CBIT = 9;
+
+  function readPtLen(br, nn, nbit, special) {
+    const n = br.get(nbit);
+    if (n === 0) return constTable(br.get(nbit));
+    if (n > nn) throw new Error("符号の表が壊れています");
+    const lens = new Uint8Array(nn);
+    let i = 0;
+    while (i < n) {
+      let c = br.get(3);
+      if (c === 7) { while (br.get(1) === 1) { c++; if (c > 16) throw new Error("符号の表が壊れています"); } }
+      lens[i++] = c;
+      if (i === special) { let z = br.get(2); while (z-- > 0 && i < nn) lens[i++] = 0; }
+    }
+    return makeTable(lens);
+  }
+
+  function readCLen(br, ptTable) {
+    const n = br.get(CBIT);
+    if (n === 0) return constTable(br.get(CBIT));
+    if (n > NC) throw new Error("符号の表が壊れています");
+    const lens = new Uint8Array(NC);
+    let i = 0;
+    while (i < n) {
+      let c = decodeSym(br, ptTable);
+      if (c <= 2) {
+        if (c === 0) c = 1;
+        else if (c === 1) c = br.get(4) + 3;
+        else c = br.get(CBIT) + 20;
+        while (c-- > 0 && i < NC) lens[i++] = 0;
+      } else lens[i++] = c - 2;
+    }
+    return makeTable(lens);
+  }
+
+  // -lh5-(辞書 8KB)。np = 14
+  function decodeLh5(buf, start, end, origSize) {
+    const out = new Uint8Array(origSize);
+    const br = new BitReader(buf, start, end);
+    const NP = 14, PBIT = 4;
+    let o = 0, blk = 0, ct = null, pt = null;
+    while (o < origSize) {
+      if (blk === 0) {
+        blk = br.get(16);
+        if (blk === 0) throw new Error("圧縮データが壊れています");
+        const tt = readPtLen(br, NT, TBIT, 3);
+        ct = readCLen(br, tt);
+        pt = readPtLen(br, NP, PBIT, -1);
+      }
+      blk--;
+      const c = decodeSym(br, ct);
+      if (c < 256) { out[o++] = c; continue; }
+      let len = c - 253;   // c - 256 + 3
+      let j = decodeSym(br, pt);
+      if (j !== 0) j = (1 << (j - 1)) + br.get(j - 1);
+      let from = o - j - 1;
+      if (from < 0) throw new Error("圧縮データが壊れています");
+      while (len-- > 0 && o < origSize) out[o++] = out[from++];
+      if (br.pos > br.end + 16) throw new Error("圧縮データが途中で切れています");
+    }
+    return out;
+  }
+
+  const u16 = (b, i) => b[i] | (b[i + 1] << 8);
+  const u32 = (b, i) => (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0;
+  const ascii = (b, i, n) => { let s = ""; for (let k = 0; k < n; k++) s += String.fromCharCode(b[i + k]); return s; };
+  // ファイル名は ASCII(公式の B/K + 日付.TXT)。それ以外は shift_jis で読めれば読む
+  function fname(b, i, n) {
+    const bytes = b.subarray(i, i + n);
+    try { if (typeof TextDecoder !== "undefined") return new TextDecoder("shift_jis").decode(bytes); } catch (e) { /* 下へ */ }
+    return ascii(b, i, n);
+  }
+
+  function lhaExtract(buf) {
+    if (!(buf instanceof Uint8Array)) buf = new Uint8Array(buf);
+    const files = [];
+    let p = 0;
+    while (p < buf.length && buf[p] !== 0) {
+      if (p + 22 > buf.length) throw new Error("LZH の見出しが途中で切れています");
+      const level = buf[p + 20];
+      const method = ascii(buf, p + 2, 5);
+      if (!/^-l[hz][0-9a-z]-$/.test(method)) throw new Error("LZH ファイルではありません");
+      let packed = u32(buf, p + 7);
+      const orig = u32(buf, p + 11);
+      let name = "", crc = null, dataStart;
+      if (level === 0 || level === 1) {
+        const hsize = buf[p];
+        const nlen = buf[p + 21];
+        name = fname(buf, p + 22, nlen);
+        crc = u16(buf, p + 22 + nlen);
+        dataStart = p + hsize + 2;
+        if (level === 1) {   // 拡張見出し(大きさは packed に含まれる)
+          let ext = u16(buf, dataStart - 2);
+          while (ext) {
+            if (dataStart + ext > buf.length) throw new Error("LZH の見出しが途中で切れています");
+            if (buf[dataStart] === 1) name = fname(buf, dataStart + 1, ext - 3);
+            packed -= ext;
+            const nx = u16(buf, dataStart + ext - 2);
+            dataStart += ext; ext = nx;
+          }
+        }
+      } else if (level === 2) {
+        const total = u16(buf, p);
+        crc = u16(buf, p + 21);
+        let q = p + 24, ext = u16(buf, q);
+        while (ext) {
+          if (buf[q + 2] === 1) name = fname(buf, q + 3, ext - 3);
+          q += ext; ext = u16(buf, q);
+        }
+        dataStart = p + total;
+      } else throw new Error("この LZH の形式には対応していません");
+      const dataEnd = dataStart + packed;
+      if (dataEnd > buf.length) throw new Error("LZH ファイルが途中で切れています");
+      let data;
+      if (method === "-lh0-") data = buf.slice(dataStart, dataEnd);
+      else if (method === "-lh5-") data = decodeLh5(buf, dataStart, dataEnd, orig);
+      else throw new Error("この圧縮方式(" + method + ")には対応していません");
+      if (crc !== null && crc16(data) !== crc) throw new Error("中身が壊れています(CRC が合いません)");
+      name = name.replace(/^.*[\\\/\xff]/, "");
+      files.push({ name, data });
+      p = dataEnd;
+    }
+    if (!files.length) throw new Error("LZH ファイルではありません");
+    return files;
+  }
+
+  root.lhaExtract = lhaExtract;
+  if (typeof module !== "undefined" && module.exports) module.exports = { lhaExtract };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// 公式データ整理ツール：番組表・競走成績のテキストを 1レース=1行 に整理する(2026/12/14)
+// boatrace_daily.py の parse_timetable・parse_results をそのまま JS に移したもの。
+// 切り出し位置・補正・列名を変えるときは、必ず両方を同じに直す(tests\test_data_tool_parse.py が全期間で比べる)。
+(function (root) {
+  "use strict";
+
+  const STADIUM_CODES = {
+    "桐生": "KRY", "戸田": "TDA", "江戸川": "EDG", "平和島": "HWJ",
+    "多摩川": "TMG", "浜名湖": "HMN", "蒲郡": "GMG", "常滑": "TKN",
+    "津": "TSU", "三国": "MKN", "びわこ": "BWK", "住之江": "SME",
+    "尼崎": "AMG", "鳴門": "NRT", "丸亀": "MRG", "児島": "KJM",
+    "宮島": "MYJ", "徳山": "TKY", "下関": "SMS", "若松": "WKM",
+    "芦屋": "ASY", "福岡": "FKO", "唐津": "KRT", "大村": "OMR",
+  };
+
+  // Python の str.strip() と同じ空白
+  const WS = "\\t\\n\\v\\f\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+  const STRIP_RE = new RegExp("^[" + WS + "]+|[" + WS + "]+$", "g");
+  const strip = s => s.replace(STRIP_RE, "");
+  const rep = (s, a, b) => s.split(a).join(b);
+  const sl = (s, a, b) => s.slice(a, b);
+  // 全角→半角(１２３４５６７８９０Ｒ：全角空白)
+  const TRANS = { "１": "1", "２": "2", "３": "3", "４": "4", "５": "5", "６": "6", "７": "7", "８": "8", "９": "9", "０": "0", "Ｒ": "R", "：": ":", "　": " " };
+  const asc = s => s.replace(/[１２３４５６７８９０Ｒ：　]/g, c => TRANS[c]);
+
+  function decodeSjis(bytes) {
+    return new TextDecoder("shift_jis").decode(bytes);
+  }
+
+  // Python の readlines(改行は \n にそろえ、行の終わりの \n を残す)を1行ずつ出す
+  function lineIter(text) {
+    const lines = text.replace(/\r\n|\r/g, "\n").match(/[^\n]*\n|[^\n]+$/g) || [];
+    let i = 0;
+    return { next: () => (i < lines.length ? lines[i++] : ""), done: () => i >= lines.length };
+  }
+
+  function makeRaceCode(raceDate, stadium, raceRound) {
+    const code = Object.prototype.hasOwnProperty.call(STADIUM_CODES, stadium) ? STADIUM_CODES[stadium] : "UNK";
+    return sl(raceDate, 0, 4) + sl(raceDate, 5, 7) + sl(raceDate, 8, 10) + code + sl(raceRound, 0, 2);
+  }
+
+  // ===================== 番組表 =====================
+  const TIMETABLE_RACER_COLUMNS = ["艇番", "登録番号", "選手名", "年齢", "支部", "体重", "級別",
+    "全国勝率", "全国2連対率", "当地勝率", "当地2連対率",
+    "モーター番号", "モーター2連対率", "ボート番号", "ボート2連対率"];
+  const TIMETABLE_HEADER = ["レースコード", "タイトル", "日次", "レース日", "レース場", "レース回",
+    "レース名", "距離(m)", "電話投票締切予定"];
+  for (let n = 1; n <= 6; n++) for (const c of TIMETABLE_RACER_COLUMNS) TIMETABLE_HEADER.push(n + "枠_" + c);
+  const TIMETABLE_RACER_SLICES = [[0, 1], [2, 6], [6, 10], [10, 12], [12, 14], [14, 16], [16, 18],
+    [19, 23], [24, 29], [30, 34], [35, 40], [41, 43], [44, 49], [50, 52], [53, 58]];
+
+  function parseTimetable(text) {
+    const it = lineIter(text);
+    const rows = [];
+    let title = "", day = "", raceDate = "", stadium = "";
+    while (!it.done()) {
+      const contents = it.next();
+      if (contents.includes("番組表")) {
+        it.next();
+        title = strip(it.next());
+        it.next();
+        const line = it.next();
+        day = rep(asc(sl(line, 3, 7)), " ", "");
+        raceDate = rep(asc(sl(line, 17, 28)), " ", "0");
+        stadium = rep(sl(line, 52, 55), "　", "");
+      }
+      if (contents.includes("電話投票締切予定")) {
+        let line = contents;
+        if (line.includes("進入固定")) line = rep(line, "進入固定 Ｈ", "進入固定     Ｈ");
+        const raceRound = rep(asc(sl(line, 0, 3)), " ", "0");
+        const raceName = strip(rep(sl(line, 5, 21), "　", ""));
+        const distance = asc(sl(line, 22, 26));
+        const postTime = asc(sl(line, 37, 42));
+        for (let k = 0; k < 4; k++) it.next();
+        const racer = [];
+        let l = it.next();
+        while (l !== "\n" && l !== "" && !l.includes("END")) {
+          l = l.replace(/\n+$/, "");
+          for (const [s, e] of TIMETABLE_RACER_SLICES) racer.push(sl(l, s, e));
+          l = it.next();
+        }
+        rows.push([makeRaceCode(raceDate, stadium, raceRound), title, day, raceDate, stadium, raceRound,
+          raceName, distance, postTime].concat(racer));
+      }
+    }
+    return rows;
+  }
+
+  // ===================== 競走成績 =====================
+  const RESULTS_RACER_COLUMNS = ["着順", "艇番", "登録番号", "選手名", "モーター番号", "ボート番号",
+    "展示タイム", "進入コース", "スタートタイミング", "レースタイム"];
+  const RESULTS_HEADER = ["レースコード", "タイトル", "日次", "レース日", "レース場", "レース回", "レース名",
+    "距離(m)", "天候", "風向", "風速(m)", "波の高さ(cm)", "決まり手",
+    "単勝_艇番", "単勝_払戻金",
+    "複勝_1着_艇番", "複勝_1着_払戻金", "複勝_2着_艇番", "複勝_2着_払戻金",
+    "2連単_組番", "2連単_払戻金", "2連単_人気",
+    "2連複_組番", "2連複_払戻金", "2連複_人気",
+    "拡連複_1-2着_組番", "拡連複_1-2着_払戻金", "拡連複_1-2着_人気",
+    "拡連複_1-3着_組番", "拡連複_1-3着_払戻金", "拡連複_1-3着_人気",
+    "拡連複_2-3着_組番", "拡連複_2-3着_払戻金", "拡連複_2-3着_人気",
+    "3連単_組番", "3連単_払戻金", "3連単_人気",
+    "3連複_組番", "3連複_払戻金", "3連複_人気"];
+  for (let n = 1; n <= 6; n++) for (const c of RESULTS_RACER_COLUMNS) RESULTS_HEADER.push(n + "着_" + c);
+  const RESULTS_RACER_SLICES = [[2, 4], [6, 7], [8, 12], [13, 21], [22, 24], [27, 29],
+    [30, 35], [38, 39], [43, 47], [52, 58]];
+  // Python の re(\s と \d は Unicode)と同じ見え方にする
+  const RACE_HEADER_RE = new RegExp("^[" + WS + "]*\\p{Nd}+R[" + WS + "].*H\\p{Nd}+m", "u");
+
+  const combo = (line, a, b, c, d, e, f) => [strip(sl(line, a, b)), strip(sl(line, c, d)), strip(sl(line, e, f))];
+  const voidCols = n => ["不成立"].concat(Array(n - 1).fill(""));
+
+  function parseResults(text) {
+    const it = lineIter(text);
+    const rows = [];
+    let title = "", day = "", raceDate = "", stadium = "";
+    let pending = null;   // 払戻の途中で次のレースの見出しが来たとき、その行を次の周で読む(boatrace_daily.py と同じ。2026/12/14)
+    while (pending !== null || !it.done()) {
+      let line;
+      if (pending !== null) { line = pending; pending = null; } else line = it.next();
+      if (line.includes("競走成績")) {
+        it.next();
+        title = strip(it.next());
+        it.next();
+        line = it.next();
+        day = rep(sl(line, 3, 7), " ", "");
+        raceDate = rep(sl(line, 17, 27), " ", "0");
+        stadium = rep(sl(line, 62, 65), "　", "");
+        continue;
+      }
+      if (!RACE_HEADER_RE.test(line)) continue;
+
+      if (line.includes("進入固定")) line = rep(line, "進入固定       H", "進入固定           H");
+      const raceRound = rep(sl(line, 2, 5), " ", "0");
+      const raceName = strip(rep(sl(line, 12, 31), "　", ""));
+      const distance = sl(line, 36, 40);
+      const weather = strip(sl(line, 43, 45));
+      const windDir = strip(sl(line, 50, 52));
+      const windVel = strip(sl(line, 53, 55));
+      const wave = strip(sl(line, 60, 63));
+
+      line = it.next();
+      const tech = strip(sl(line, 50, 55));
+      it.next();
+
+      const racers = [];
+      line = it.next();
+      while (strip(line)) {
+        line = line.replace(/\n+$/, "");
+        for (const [s, e] of RESULTS_RACER_SLICES) racers.push(s === 30 ? strip(sl(line, s, e)) : sl(line, s, e));
+        line = it.next();
+      }
+
+      let win = ["", ""], place = ["", "", "", ""], exacta = ["", "", ""], quinella = ["", "", ""];
+      let qp = Array(9).fill(""), trifecta = ["", "", ""], trio = ["", "", ""];
+      let qpCount = 0;
+      line = it.next();
+      while (strip(line)) {
+        if (RACE_HEADER_RE.test(line)) { pending = line; break; }
+        line = line.replace(/\n+$/, "");
+        if (line.includes("特払い") && (line.includes("単勝") || line.includes("複勝")))
+          line = rep(line, "        特払い   ", "   特払い        ");
+        const notHeld = line.includes("不成立");
+        if (line.includes("単勝")) {
+          win = notHeld ? voidCols(2) : [sl(line, 15, 16), strip(sl(line, 22, 29))];
+          qpCount = 0;
+        } else if (line.includes("複勝")) {
+          place = notHeld ? voidCols(4) : [sl(line, 15, 16), strip(sl(line, 22, 29)), strip(sl(line, 31, 32)), strip(sl(line, 38, 45))];
+          qpCount = 0;
+        } else if (line.includes("２連単")) {
+          exacta = notHeld ? voidCols(3) : combo(line, 14, 17, 21, 28, 36, 38); qpCount = 0;
+        } else if (line.includes("２連複")) {
+          quinella = notHeld ? voidCols(3) : combo(line, 14, 17, 21, 28, 36, 38); qpCount = 0;
+        } else if (line.includes("拡連複")) {
+          if (notHeld) { qp = voidCols(9); qpCount = 0; }
+          else { qp.splice(0, 3, ...combo(line, 14, 17, 21, 28, 36, 38)); qpCount = 1; }
+        } else if (line.includes("３連単")) {
+          trifecta = notHeld ? voidCols(3) : combo(line, 14, 19, 21, 28, 35, 38); qpCount = 0;
+        } else if (line.includes("３連複")) {
+          trio = notHeld ? voidCols(3) : combo(line, 14, 19, 21, 28, 35, 38); qpCount = 0;
+        } else if (qpCount > 0 && qpCount < 3) {
+          qp.splice(qpCount * 3, 3, ...combo(line, 17, 20, 24, 31, 39, 41));
+          qpCount++;
+        }
+        line = it.next();
+      }
+
+      rows.push([makeRaceCode(raceDate, stadium, raceRound), title, day, raceDate, stadium, raceRound, raceName,
+        distance, weather, windDir, windVel, wave, tech]
+        .concat(win, place, exacta, quinella, qp, trifecta, trio, racers));
+    }
+    return rows;
+  }
+
+  // Python の csv.writer(QUOTE_MINIMAL・改行 \r\n)と同じ書き方。先頭に BOM
+  function csvField(v) {
+    v = v == null ? "" : String(v);
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  // 見出しと BOM なしで行だけ(期間をまとめるとき、日ごとに足していく用)
+  function csvRows(rows) {
+    const out = [];
+    for (const r of rows) { out.push(r.map(csvField).join(",")); out.push("\r\n"); }
+    return out.join("");
+  }
+  function toCsv(header, rows) {
+    const out = ["﻿", header.map(csvField).join(","), "\r\n"];
+    for (const r of rows) { out.push(r.map(csvField).join(",")); out.push("\r\n"); }
+    return out.join("");
+  }
+
+  const api = { parseTimetable, parseResults, toCsv, csvRows, csvField, decodeSjis, TIMETABLE_HEADER, RESULTS_HEADER };
+  root.BoatParse = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// 公式データ整理ツール：競走成績からデータバンクと同じ定義の集計を作る(2026/12/14)
+//   選手別 … make_seiseki_dashboard.py の load_races・build_racers と同じ計算
+//   場別   … venue_stats.py の parse_row・summarize と同じ計算
+// 能力ランク・斡旋・モーター・オリジナル展示は入れない(ユーザー指定)。
+// 計算を変えるときは Python 側と両方そろえる(tests\test_data_tool_agg.py が2年分で比べる)。
+(function (root) {
+  "use strict";
+
+  const WS = "\\t\\n\\v\\f\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+  const STRIP_RE = new RegExp("^[" + WS + "]+|[" + WS + "]+$", "g");
+  const strip = s => (s || "").replace(STRIP_RE, "");
+  const isDigits = s => s.length > 0 && /^\p{Nd}+$/u.test(s);
+  const toInt = s => parseInt(s.replace(/\p{Nd}/gu, c => String(c.codePointAt(0) - (c.codePointAt(0) >= 0xff10 ? 0xff10 : 0x30))), 10);
+
+  // Python の round(x, nd)(倍精度の値をそのまま10進にして、ちょうど半分なら偶数へ)
+  function pyRound(x, nd) {
+    if (x === null || x === undefined) return null;
+    const s = Math.abs(x).toFixed(Math.min(100, nd + 60));
+    const dot = s.indexOf(".");
+    const tail = s.slice(dot + 1 + nd);
+    if (tail[0] === "5" && /^50*$/.test(tail)) {
+      const head = s.slice(0, dot + 1 + nd).replace(/\.$/, "");
+      const lastDigit = +head[head.length - 1];
+      const down = Number(head);
+      const step = Math.pow(10, -nd);
+      const v = lastDigit % 2 === 0 ? down : Number((down + step).toFixed(nd));
+      return x < 0 ? -v : v;
+    }
+    const v = Number(Math.abs(x).toFixed(nd));
+    return x < 0 ? -v : v;
+  }
+  const r3 = x => pyRound(x, 3);
+  const r4 = x => pyRound(x, 4);
+
+  // Python: float(s)(失敗は None)
+  function num(s) {
+    const t = strip(s);
+    if (!t || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
+    return Number(t);
+  }
+  // Python: 数字だけ取り出して int(無ければ None)
+  function pint(s) {
+    const d = (s || "").replace(/\P{Nd}/gu, "");
+    return d ? toInt(d) : null;
+  }
+  const COMBO2 = new RegExp("^[" + WS + "]*(\\p{Nd})-(\\p{Nd})[" + WS + "]*$", "u");
+  const COMBO3 = new RegExp("^[" + WS + "]*(\\p{Nd})-(\\p{Nd})-(\\p{Nd})[" + WS + "]*$", "u");
+  function combo(s, k) {
+    const m = (k === 2 ? COMBO2 : COMBO3).exec(s || "");
+    return m ? m.slice(1).map(toInt) : null;
+  }
+  function cleanName(s) {
+    return strip(s).split(/　{2,}/).filter(p => p).map(p => p.split("　").join("")).join(" ");
+  }
+
+  // ===================== 選手 =====================
+  const KIMARI = ["逃げ", "差し", "まくり", "まくり差し", "抜き", "恵まれ"];
+  const REFUND = new Set(["F", "L0", "L1", "K0", "K1"]);
+
+  function loadRaces(rows) {
+    const races = [];
+    for (const row of rows) {
+      if (row.length < 100) continue;
+      const entries = [];
+      for (let cs = 40; cs < 100; cs += 10) {
+        const reg = strip(row[cs + 2]);
+        if (!reg) continue;
+        const fin = strip(row[cs]);
+        let st = num(row[cs + 8]);
+        if (fin === "F" && st !== null) st = -st;
+        const ex = num(row[cs + 6]);
+        const course = strip(row[cs + 7]);
+        const wk = strip(row[cs + 1]);
+        const mo = strip(row[cs + 4]);
+        entries.push({
+          fin: isDigits(fin) ? String(toInt(fin)) : fin,
+          waku: isDigits(wk) ? toInt(wk) : null,
+          reg, name: cleanName(row[cs + 3]),
+          motor: isDigits(mo) ? toInt(mo) : null,
+          ex: ex && ex > 6.0 && ex < 8.0 ? ex : null,
+          course: isDigits(course) ? toInt(course) : null,
+          st, sRaw: strip(row[cs + 8]),
+        });
+      }
+      const exs = entries.filter(e => e.ex).map(e => e.ex).sort((a, b) => a - b);
+      for (const e of entries) e.exr = e.ex && exs.length >= 4 ? exs.indexOf(e.ex) + 1 : null;
+      const r2 = row[5].slice(0, 2);
+      const c2 = combo(row[19], 2), c3 = combo(row[34], 3);
+      races.push({
+        date: strip(row[3]), venue: strip(row[4]), rno: isDigits(r2) ? toInt(r2) : 0,
+        kimari: strip(row[12]), entries,
+        tan: [pint(row[13]), pint(row[14]) || 0],
+        fuku: [[pint(row[15]), pint(row[16]) || 0], [pint(row[17]), pint(row[18]) || 0]],
+        t2: c2 && [c2[0], c2[1], pint(row[20]) || 0],
+        t3: c3 && [c3[0], c3[1], c3[2], pint(row[35]) || 0],
+      });
+    }
+    // Python の sort(key=(date, venue, rno))(安定)
+    races.forEach((r, i) => { r._i = i; });
+    races.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.venue < b.venue ? -1 : a.venue > b.venue ? 1 : a.rno - b.rno || a._i - b._i));
+    return races;
+  }
+
+  // ST の平均。Python の statistics.mean と同じく、倍精度の値を正確に(分数で)足して件数で割り、
+  // いちばん近い倍精度に丸めてから round する(0.2075 ちょうど付近で丸めが変わるため。2026/12/14)
+  function dblParts(x) {
+    const dv = new DataView(new ArrayBuffer(8));
+    dv.setFloat64(0, x);
+    const bits = dv.getBigUint64(0);
+    const neg = bits >> 63n ? -1n : 1n;
+    const ex = Number((bits >> 52n) & 0x7ffn), fr = bits & 0xfffffffffffffn;
+    return ex === 0 ? [neg * fr, -1074] : [neg * (fr | (1n << 52n)), ex - 1075];
+  }
+  const bitLen = v => v.toString(2).length;
+  function ratioToDouble(num, den) {   // num/den(den>0)をいちばん近い倍精度へ(ちょうど半分は偶数へ)
+    if (num === 0n) return 0;
+    const neg = num < 0n;
+    if (neg) num = -num;
+    const shift = 55 - (bitLen(num) - bitLen(den));
+    let n2 = num, d2 = den;
+    if (shift > 0) n2 <<= BigInt(shift); else d2 <<= BigInt(-shift);
+    let q = n2 / d2;
+    const rem = n2 % d2;
+    const extra = bitLen(q) - 53;
+    const low = q & ((1n << BigInt(extra)) - 1n), half = 1n << BigInt(extra - 1);
+    q >>= BigInt(extra);
+    if (low > half || (low === half && (rem > 0n || (q & 1n)))) q += 1n;
+    const v = Number(q) * Math.pow(2, extra - shift);
+    return neg ? -v : v;
+  }
+  function meanSt(xs) {
+    if (!xs.length) return null;
+    const parts = xs.map(dblParts);
+    const emin = Math.min(...parts.map(p => p[1]));
+    let s = 0n;
+    for (const [m, e] of parts) s += m << BigInt(e - emin);
+    let den = BigInt(xs.length);
+    if (emin < 0) den <<= BigInt(-emin); else s <<= BigInt(emin);
+    return r3(ratioToDouble(s, den));
+  }
+  function meanInt(xs, nd) {
+    if (!xs.length) return null;
+    let s = 0;
+    for (const x of xs) s += x;
+    return pyRound(s / xs.length, nd);
+  }
+
+  function newSplit() {
+    return { n: 0, w: 0, t2: 0, t3: 0, sts: [], exs: [], cin: [0, 0, 0, 0, 0, 0, 0], fd: [0, 0, 0, 0, 0, 0, 0],
+      km: [0, 0, 0, 0, 0, 0], lk: [0, 0, 0, 0, 0, 0],
+      nb: 0, tan: 0, fuku: 0, t2f: 0, t2s: 0, t3f: 0 };
+  }
+  function addPay(c, r, w, fin) {
+    if (!w || !r.t2 || REFUND.has(fin)) return;
+    c.nb++;
+    if (r.tan[0] === w) c.tan += r.tan[1];
+    for (const [fw, fp] of r.fuku) if (fw === w) c.fuku += fp;
+    const [a, b, p] = r.t2;
+    if (a === w) c.t2f += p;
+    if (b === w) c.t2s += p;
+    if (r.t3 && r.t3[0] === w) c.t3f += r.t3[3];
+  }
+  function pay(s) {
+    const nb = s.nb;
+    if (!nb) return {};
+    return { nb, tan: r3(s.tan / (nb * 100)), fuku: r3(s.fuku / (nb * 100)), t2f: r3(s.t2f / (nb * 500)),
+      t2s: r3(s.t2s / (nb * 500)), t3f: r3(s.t3f / (nb * 2000)) };
+  }
+
+  function buildRacers(races) {
+    const acc = new Map();
+    const get = reg => {
+      let a = acc.get(reg);
+      if (!a) {
+        a = { name: "", n: 0, f: {}, sts: [], exs: [], c: {}, wk: {}, all: newSplit() };
+        acc.set(reg, a);
+      }
+      return a;
+    };
+    for (const r of races) {
+      for (const e of r.entries) {
+        const a = get(e.reg);
+        a.name = e.name;
+        a.n++;
+        a.f[e.fin] = (a.f[e.fin] || 0) + 1;
+        const pos = isDigits(e.fin) ? toInt(e.fin) : null;
+        const stOk = e.st !== null && e.fin !== "K0" && e.fin !== "K1";
+        if (stOk) a.sts.push(e.st);
+        if (e.exr) a.exs.push(e.exr);
+        addPay(a.all, r, e.waku, e.fin);
+        if (e.waku) addPay(a.wk[e.waku] || (a.wk[e.waku] = newSplit()), r, e.waku, e.fin);
+        for (const key of ["course", "waku"]) {
+          if (!e[key]) continue;
+          const tbl = key === "course" ? a.c : a.wk;
+          const c = tbl[e[key]] || (tbl[e[key]] = newSplit());
+          c.n++;
+          if (pos === 1) c.w++;
+          if (pos && pos <= 2) c.t2++;
+          if (pos && pos <= 3) c.t3++;
+          if (stOk) c.sts.push(e.st);
+          if (e.exr) c.exs.push(e.exr);
+          if (e.course) c.cin[e.course]++;
+          c.fd[pos ? pos : 0]++;
+          const ki = KIMARI.indexOf(r.kimari);
+          if (ki >= 0) (pos === 1 ? c.km : c.lk)[ki]++;
+        }
+      }
+    }
+    const out = [];
+    for (const [reg, a] of acc) {
+      const n = a.n, w = a.f["1"] || 0, f2 = a.f["2"] || 0, f3 = a.f["3"] || 0;
+      const p = pay(a.all);
+      out.push({ reg, name: a.name, n, f1: w, f2, f3, w: r3(w / n), t2: r3((w + f2) / n), t3: r3((w + f2 + f3) / n),
+        st: meanSt(a.sts), exr: meanInt(a.exs, 2), tan: p.tan === undefined ? null : p.tan, fuku: p.fuku === undefined ? null : p.fuku,
+        c: [1, 2, 3, 4, 5, 6].map(k => split(a.c[k], false)), wk: [1, 2, 3, 4, 5, 6].map(k => split(a.wk[k], true)) });
+    }
+    // Python: sort(key=-n)(安定。登録番号の出てきた順のまま)
+    return out.map((x, i) => [x, i]).sort((p, q) => q[0].n - p[0].n || p[1] - q[1]).map(p => p[0]);
+  }
+  function split(s, withPay) {
+    if (!s || !s.n) return null;
+    const n = s.n;
+    const o = { n, w: r3(s.w / n), t2: r3(s.t2 / n), t3: r3(s.t3 / n), st: meanSt(s.sts), exr: meanInt(s.exs, 2),
+      cin: s.cin.slice(1), fd: s.fd.slice(1).concat([s.fd[0]]), km: s.km, lk: s.lk };
+    if (withPay) Object.assign(o, pay(s));
+    return o;
+  }
+
+  // ===================== 場別 =====================
+  const VENUES = ["桐生", "戸田", "江戸川", "平和島", "多摩川", "浜名湖", "蒲郡", "常滑", "津", "三国", "びわこ", "住之江",
+    "尼崎", "鳴門", "丸亀", "児島", "宮島", "徳山", "下関", "若松", "芦屋", "福岡", "唐津", "大村"];
+  const COURSE_DIR = { "桐生": "南", "戸田": "東", "江戸川": "北東", "平和島": "北", "多摩川": "西", "浜名湖": "南",
+    "蒲郡": "南西", "常滑": "西", "津": "西", "三国": "南", "びわこ": "南", "住之江": "南",
+    "尼崎": "南西", "鳴門": "南東", "丸亀": "北", "児島": "南", "宮島": "南西", "徳山": "北西",
+    "下関": "南西", "若松": "南西", "芦屋": "東", "福岡": "東", "唐津": "南西", "大村": "東" };
+  const DIR8 = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"];
+  const WIND = ["無風", "向かい風", "追い風", "右横風", "左横風"];
+  const WEATHER = ["晴", "曇り", "雨", "雪", "霧"];
+  const SPEED_BANDS = [[0, 2, "0〜2m"], [3, 4, "3〜4m"], [5, 6, "5〜6m"], [7, 99, "7m以上"]];
+  const WAVE_BANDS = [[0, 2, "0〜2cm"], [3, 5, "3〜5cm"], [6, 9, "6〜9cm"], [10, 999, "10cm以上"]];
+  const RNO_BANDS = [[1, 4, "1〜4R"], [5, 8, "5〜8R"], [9, 12, "9〜12R"]];
+
+  const normVenue = s => (s || "").replace(/[\s　]/gu, "");
+  function windClass(venue, wdir, speed) {
+    wdir = strip(wdir);
+    if (speed === 0 || wdir === "無風") return 0;
+    if (DIR8.indexOf(wdir) < 0 || !(venue in COURSE_DIR)) return null;
+    const d = ((DIR8.indexOf(wdir) - DIR8.indexOf(COURSE_DIR[venue])) % 8 + 8) % 8;
+    return { 0: 1, 1: 1, 7: 1, 3: 2, 4: 2, 5: 2, 2: 3, 6: 4 }[d];
+  }
+  function band(x, bands) {
+    if (x === null) return null;
+    for (let i = 0; i < bands.length; i++) if (bands[i][0] <= x && x <= bands[i][1]) return i;
+    return null;
+  }
+  function venueRow(row) {
+    if (row.length < 100) return null;
+    const venue = normVenue(row[4]);
+    const kimari = strip(row[12]);
+    if (VENUES.indexOf(venue) < 0 || KIMARI.indexOf(kimari) < 0) return null;
+    const fc = {};
+    for (let cs = 40; cs < 100; cs += 10) {
+      const fin = strip(row[cs]), course = strip(row[cs + 7]);
+      if (isDigits(fin) && toInt(fin) <= 3 && isDigits(course)) fc[toInt(fin)] = toInt(course);
+    }
+    if (!(1 in fc)) return null;
+    const dm = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(strip(row[3]));
+    if (!dm) return null;
+    const month = +dm[2];
+    if (month < 1 || month > 12) return null;
+    const speed = pint(row[10]), wave = pint(row[11]);
+    const m3 = combo(row[34], 3);
+    const pay3 = m3 ? pint(row[35]) : null;
+    const weather = strip(row[8]);
+    return {
+      v: VENUES.indexOf(venue), m: month, r: pint(row[5].slice(0, 2)) || 0,
+      wx: WEATHER.indexOf(weather) >= 0 ? WEATHER.indexOf(weather) : WEATHER.length,
+      wd: windClass(venue, row[9], speed), ws: band(speed, SPEED_BANDS), wv: band(wave, WAVE_BANDS),
+      k: KIMARI.indexOf(kimari), c: [fc[1] || 0, fc[2] || 0, fc[3] || 0],
+      b: m3 && pay3 ? m3.join("") : "", p: pay3 || 0, n: m3 && pay3 ? pint(row[36]) : null,
+    };
+  }
+  function median(xs) {
+    const s = xs.slice().sort((a, b) => a - b), n = s.length, h = n >> 1;
+    return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+  }
+  function summarize(rs) {
+    const n = rs.length, out = { n };
+    if (!n) return out;
+    const w = Array(7).fill(0), t2 = Array(7).fill(0), t3 = Array(7).fill(0), km = Array(6).fill(0);
+    const pays = []; let pop1 = 0;
+    for (const x of rs) {
+      const [c1, c2, c3] = x.c;
+      w[c1]++;
+      for (const c of new Set([c1, c2])) t2[c]++;
+      for (const c of new Set([c1, c2, c3])) t3[c]++;
+      km[x.k]++;
+      if (x.p) { pays.push(x.p); if (x.n === 1) pop1++; }
+    }
+    const rng = [1, 2, 3, 4, 5, 6];
+    Object.assign(out, { w: rng.map(c => r4(w[c] / n)), t2: rng.map(c => r4(t2[c] / n)), t3: rng.map(c => r4(t3[c] / n)),
+      km: km.map(k => r4(k / n)), pn: pays.length });
+    if (pays.length) {
+      let s = 0; for (const p of pays) s += p;
+      Object.assign(out, { avg: pyRound(s / pays.length, 0), med: pyRound(median(pays), 0),
+        man: r4(pays.filter(p => p >= 10000).length / pays.length), pop1: r4(pop1 / pays.length) });
+    }
+    return out;
+  }
+  // 場 × 条件(全体・風の向き・風速・波高・天候・レース番号・月)。場は24場＋「全場」
+  function venueTable(rs) {
+    const groups = [["全体", null, ["全体"], () => 0], ["風の向き", "wd", WIND], ["風速", "ws", SPEED_BANDS.map(b => b[2])],
+      ["波高", "wv", WAVE_BANDS.map(b => b[2])], ["天候", "wx", WEATHER.concat(["その他"])],
+      ["レース番号", "r", RNO_BANDS.map(b => b[2])], ["月", "m", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => m + "月")]];
+    const out = [];
+    for (let v = -1; v < VENUES.length; v++) {
+      const vr = v < 0 ? rs : rs.filter(x => x.v === v);
+      for (const [gname, key, names] of groups) {
+        names.forEach((label, i) => {
+          let sub;
+          if (!key) sub = vr;
+          else if (key === "r") sub = vr.filter(x => band(x.r, RNO_BANDS) === i);
+          else if (key === "m") sub = vr.filter(x => x.m === i + 1);
+          else sub = vr.filter(x => x[key] === i);
+          out.push({ venue: v < 0 ? "全場" : VENUES[v], group: gname, label, s: summarize(sub) });
+        });
+      }
+    }
+    return out;
+  }
+
+  // ===================== CSV の表 =====================
+  const blank = v => (v === null || v === undefined ? "" : v);
+  const KM_L = ["逃げ", "差し", "まくり", "まくり差し", "抜き", "恵まれ"];
+  const LK_L = ["逃げられ", "差され", "まくられ", "まくり差され", "抜かれ", "恵まれ(他艇)"];
+  const FD_L = ["1着", "2着", "3着", "4着", "5着", "6着", "着外(失格・欠場など)"];
+  // 日ごとに行を足していき(add)、最後に表にする(finish)。元の行は持ち続けない(2年分でもブラウザが重くならないように)
+  function makeAgg() {
+    const races = [], vrs = [];
+    return {
+      add(rows) {
+        for (const r of loadRaces(rows)) races.push(r);
+        for (const row of rows) { const x = venueRow(row); if (x) vrs.push(x); }
+      },
+      finish() {
+        races.forEach((r, i) => { r._i = i; });
+        races.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.venue < b.venue ? -1 : a.venue > b.venue ? 1 : a.rno - b.rno || a._i - b._i));
+        return makeTables(races, vrs);
+      },
+    };
+  }
+  function tables(rows) {
+    const a = makeAgg();
+    a.add(rows);
+    return a.finish();
+  }
+  function makeTables(races, vrs) {
+    const racers = buildRacers(races);
+    const T = {};
+    T["選手別成績"] = [["登録番号", "選手名", "出走数", "1着", "2着", "3着", "1着率", "2連対率", "3連対率", "平均ST", "平均展示順位", "単勝回収率", "複勝回収率"]]
+      .concat(racers.map(r => [r.reg, r.name, r.n, r.f1, r.f2, r.f3, r.w, r.t2, r.t3, r.st, r.exr, r.tan, r.fuku].map(blank)));
+    const head = ["出走数", "1着率", "2連対率", "3連対率", "平均ST", "平均展示順位"].concat(FD_L, KM_L.map(k => "決まり手_" + k), LK_L.map(k => "負け方_" + k));
+    const body = s => [s.n, s.w, s.t2, s.t3, s.st, s.exr].concat(s.fd, s.km, s.lk).map(blank);
+    T["選手別_コース別"] = [["登録番号", "選手名", "進入コース"].concat(head)];
+    T["選手別_枠別"] = [["登録番号", "選手名", "枠"].concat(head, [1, 2, 3, 4, 5, 6].map(c => "進入_" + c + "コース"),
+      ["回収率の対象数", "単勝回収率", "複勝回収率", "2連単1着流し回収率", "2連単2着流し回収率", "3連単1着流し回収率"])];
+    for (const r of racers) {
+      r.c.forEach((s, i) => { if (s) T["選手別_コース別"].push([r.reg, r.name, i + 1].concat(body(s))); });
+      r.wk.forEach((s, i) => {
+        if (s) T["選手別_枠別"].push([r.reg, r.name, i + 1].concat(body(s), s.cin, [s.nb, s.tan, s.fuku, s.t2f, s.t2s, s.t3f].map(blank)));
+      });
+    }
+    const vh = ["場", "条件の種類", "条件", "レース数"];
+    for (const k of ["1着率", "2連対率", "3連対率"]) for (let c = 1; c <= 6; c++) vh.push(c + "コース" + k);
+    T["場別成績"] = [vh.concat(KM_L.map(k => "決まり手_" + k), ["3連単の件数", "3連単平均配当", "3連単中央値", "万舟率", "1番人気の決着率"])];
+    for (const x of venueTable(vrs)) {
+      const s = x.s, e6 = Array(6).fill("");
+      T["場別成績"].push([x.venue, x.group, x.label, s.n].concat(s.w || e6, s.t2 || e6, s.t3 || e6, s.km || e6,
+        [s.pn, s.avg, s.med, s.man, s.pop1].map(blank)));
+    }
+    return T;
+  }
+
+  const api = { tables, makeAgg, pyRound };
+  root.BoatAgg = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var P = window.BoatParse;
+  var store = { B: {}, K: {} };     // 種類 → {B261214.TXT: 行}
+  var errors = [];
+  var busy = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function kindOf(name, text) {
+    var m = /^([BK])\d{6}\.TXT$/i.exec(name);
+    if (m) return m[1].toUpperCase();
+    if (text.indexOf("番組表") >= 0) return "B";
+    if (text.indexOf("競走成績") >= 0) return "K";
+    return "";
+  }
+
+  function addText(name, bytes) {
+    var text = P.decodeSjis(bytes);
+    var k = kindOf(name, text);
+    if (!k) throw new Error("番組表・競走成績のファイルではありません");
+    var rows = k === "B" ? P.parseTimetable(text) : P.parseResults(text);
+    if (!rows.length) throw new Error("レースが見つかりませんでした");
+    var key = rows[0][0].slice(0, 8) + ":" + name.toUpperCase();
+    var old = store[k][key];
+    if (!old || old.length <= rows.length) store[k][key] = rows;   // 同じ日が2回なら、レースの多いほう
+  }
+
+  function render() {
+    ["B", "K"].forEach(function (k) {
+      var days = Object.keys(store[k]).length, races = 0;
+      Object.keys(store[k]).forEach(function (d) { races += store[k][d].length; });
+      var b = $("dl-" + k);
+      b.disabled = busy || !days;
+      b.querySelector("span").textContent = days ? "（" + days + "日分・" + races.toLocaleString() + "レース）" : "";
+    });
+    $("clear").disabled = busy || !(Object.keys(store.B).length || Object.keys(store.K).length || errors.length);
+    $("errors").innerHTML = "";
+    if (errors.length) {
+      var h = document.createElement("div");
+      h.textContent = "読めませんでした（" + errors.length + "本）：";
+      $("errors").appendChild(h);
+      errors.forEach(function (e) {
+        var d = document.createElement("div");
+        d.textContent = e.name + " … " + e.msg;
+        $("errors").appendChild(d);
+      });
+    }
+  }
+
+  function readBytes(file) {
+    if (file.arrayBuffer) return file.arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    return new Promise(function (ok, ng) {
+      var r = new FileReader();
+      r.onload = function () { ok(new Uint8Array(r.result)); };
+      r.onerror = function () { ng(r.error); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+  var tick = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
+
+  async function addFiles(list) {
+    var files = Array.prototype.slice.call(list);
+    if (!files.length) return;
+    busy = true; document.body.dataset.state = "busy"; render();
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      $("progress").textContent = "整理しています… " + (i + 1) + " / " + files.length + " 本";
+      try {
+        var bytes = await readBytes(f);
+        if (/\.lzh$/i.test(f.name)) {
+          window.lhaExtract(bytes).forEach(function (e) { addText(e.name, e.data); });
+        } else if (/\.txt$/i.test(f.name)) {
+          addText(f.name, bytes);
+        } else {
+          throw new Error(".lzh か .TXT のファイルを入れてください");
+        }
+      } catch (e) {
+        errors.push({ name: f.name, msg: (e && e.message) || "読めませんでした" });
+      }
+      if (i % 4 === 3) { render(); await tick(); }
+    }
+    busy = false;
+    $("progress").textContent = files.length + " 本を整理しました。";
+    document.body.dataset.state = "done";
+    render();
+  }
+
+  function download(k) {
+    var rows = [];
+    Object.keys(store[k]).sort().forEach(function (d) { rows = rows.concat(store[k][d]); });
+    rows.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });   // レースコード順(同じなら入れた順のまま)
+    var head = k === "B" ? P.TIMETABLE_HEADER : P.RESULTS_HEADER;
+    var dates = Object.keys(store[k]).map(function (d) { return d.slice(0, 8); }).sort();
+    var name = (k === "B" ? "番組表_" : "競走成績_") + dates[0] + "-" + dates[dates.length - 1] + ".csv";
+    var url = URL.createObjectURL(new Blob([P.toCsv(head, rows)], { type: "text/csv;charset=utf-8" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+
+  $("files").addEventListener("change", function () { var l = this.files; addFiles(l).then(function () { $("files").value = ""; }); });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function (e) { if (!busy && e.dataTransfer) addFiles(e.dataTransfer.files); });
+  // 枠の外に落としてもファイルが開かないように
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+  $("dl-B").addEventListener("click", function () { download("B"); });
+  $("dl-K").addEventListener("click", function () { download("K"); });
+  $("clear").addEventListener("click", function () {
+    store = { B: {}, K: {} }; errors = []; $("progress").textContent = ""; document.body.dataset.state = "idle"; render();
+  });
+  render();
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var P = window.BoatParse;
+  var $ = function (id) { return document.getElementById(id); };
+  var man = null, busy = false;
+  var iso = function (d) { return "20" + d.slice(0, 2) + "-" + d.slice(2, 4) + "-" + d.slice(4, 6); };   // 261213 → 2026-12-13
+  var ymd = function (s) { return s.replace(/-/g, ""); };
+
+  // zip(圧縮なし)。名前は ASCII
+  var CRC = (function () { var t = new Uint32Array(256); for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xffffffff; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function makeZip(files) {
+    var parts = [], cen = [], off = 0;
+    files.forEach(function (f) {
+      var name = new TextEncoder().encode(f.name), crc = crc32(f.data), n = f.data.length;
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 10, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true);
+      h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, name.length, true);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 10, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true);
+      c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      parts.push(h.buffer, name, f.data); cen.push(c.buffer, name);
+      off += 30 + name.length + n;
+    });
+    var size = 0; cen.forEach(function (x) { size += x.byteLength; });
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [e.buffer]), { type: "application/zip" });
+  }
+
+  function save(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  function pick(kind) {
+    var f = ymd($("from").value).slice(2), t = ymd($("to").value).slice(2);
+    if (f > t) { var x = f; f = t; t = x; }
+    return man[kind].filter(function (d) { return d >= f && d <= t; });
+  }
+
+  // 置き場の lzh を、4本ずつ並べて取る。each(日付, バイト列) を日付の順に呼ぶ
+  async function fetchAll(jobs, each) {
+    var res = new Array(jobs.length), next = 0, done = 0, errs = [];
+    async function worker() {
+      while (next < jobs.length) {
+        var i = next++, j = jobs[i];
+        try {
+          var r = await fetch("d/" + j.kind + "/" + j.kind.toLowerCase() + j.day + ".lzh");
+          if (!r.ok) throw new Error("取得できませんでした（" + r.status + "）");
+          res[i] = new Uint8Array(await r.arrayBuffer());
+        } catch (e) { res[i] = null; errs.push(iso(j.day) + (j.kind === "B" ? " 番組表" : " 競走成績") + " … " + e.message); }
+        done++;
+        $("rg-progress").textContent = "取得しています… " + done + " / " + jobs.length + " 本";
+      }
+    }
+    var ws = []; for (var w = 0; w < 4; w++) ws.push(worker());
+    await Promise.all(ws);
+    for (var i = 0; i < jobs.length; i++) {
+      if (!res[i]) continue;
+      try { each(jobs[i], res[i]); } catch (e) { errs.push(iso(jobs[i].day) + " … " + e.message); }
+      if (i % 20 === 19) { $("rg-progress").textContent = "整理しています… " + (i + 1) + " / " + jobs.length + " 日"; await new Promise(function (r) { setTimeout(r, 0); }); }
+    }
+    return errs;
+  }
+
+  function setBusy(b) {
+    busy = b; document.body.dataset.rgstate = b ? "busy" : "done";
+    ["rg-B", "rg-K", "rg-agg", "rg-zip", "from", "to"].forEach(function (id) { $(id).disabled = b; });
+  }
+  function showErrs(errs) {
+    $("rg-errors").textContent = errs.length ? "取れなかった日（" + errs.length + "）：" + errs.slice(0, 20).join("、") + (errs.length > 20 ? " ほか" : "") : "";
+  }
+
+  async function rangeCsv(kind) {
+    var days = pick(kind);
+    if (!days.length) { $("rg-progress").textContent = "この期間のファイルはありません。"; return; }
+    setBusy(true); $("rg-errors").textContent = "";
+    var head = kind === "B" ? P.TIMETABLE_HEADER : P.RESULTS_HEADER;
+    var parts = ["\ufeff" + head.map(P.csvField).join(",") + "\r\n"], races = 0;
+    var errs = await fetchAll(days.map(function (d) { return { kind: kind, day: d }; }), function (j, bytes) {
+      var rows = [];
+      window.lhaExtract(bytes).forEach(function (e) {
+        var t = P.decodeSjis(e.data);
+        rows = rows.concat(kind === "B" ? P.parseTimetable(t) : P.parseResults(t));
+      });
+      rows.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+      races += rows.length;
+      parts.push(P.csvRows(rows));
+    });
+    save(new Blob(parts, { type: "text/csv;charset=utf-8" }),
+      (kind === "B" ? "番組表_20" : "競走成績_20") + days[0] + "-20" + days[days.length - 1] + ".csv");
+    $("rg-progress").textContent = (kind === "B" ? "番組表" : "競走成績") + " " + (days.length - errs.length) + "日分・" + races.toLocaleString() + "レースをダウンロードしました。";
+    showErrs(errs); setBusy(false);
+  }
+
+  async function rangeZip() {
+    var jobs = [];
+    ["B", "K"].forEach(function (k) { pick(k).forEach(function (d) { jobs.push({ kind: k, day: d }); }); });
+    if (!jobs.length) { $("rg-progress").textContent = "この期間のファイルはありません。"; return; }
+    setBusy(true); $("rg-errors").textContent = "";
+    var files = [];
+    var errs = await fetchAll(jobs, function (j, bytes) { files.push({ name: j.kind.toLowerCase() + j.day + ".lzh", data: bytes }); });
+    var all = jobs.map(function (j) { return j.day; }).sort();
+    save(makeZip(files), "公式ファイル_20" + all[0] + "-20" + all[all.length - 1] + ".zip");
+    $("rg-progress").textContent = files.length + " 本を zip にまとめてダウンロードしました。";
+    showErrs(errs); setBusy(false);
+  }
+
+  async function rangeAgg() {
+    var days = pick("K");
+    if (!days.length) { $("rg-progress").textContent = "この期間の競走成績はありません。"; return; }
+    setBusy(true); $("rg-errors").textContent = "";
+    var agg = window.BoatAgg.makeAgg();
+    var errs = await fetchAll(days.map(function (d) { return { kind: "K", day: d }; }), function (j, bytes) {
+      window.lhaExtract(bytes).forEach(function (e) { agg.add(P.parseResults(P.decodeSjis(e.data))); });
+    });
+    $("rg-progress").textContent = "集計しています…";
+    await new Promise(function (r) { setTimeout(r, 30); });
+    var T = agg.finish(), span = "_20" + days[0] + "-20" + days[days.length - 1];
+    var enc = new TextEncoder(), files = [];
+    Object.keys(T).forEach(function (name) {
+      files.push({ name: name + span + ".csv", data: enc.encode(P.toCsv(T[name][0], T[name].slice(1))) });
+    });
+    save(makeZip(files), "データバンク形式" + span + ".zip");
+    $("rg-progress").textContent = "競走成績 " + (days.length - errs.length) + "日分から集計しました（選手 " + (T["選手別成績"].length - 1).toLocaleString() + "人）。";
+    showErrs(errs); setBusy(false);
+  }
+
+  fetch("manifest.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+    if (!m || !m.B || !m.K) return;
+    man = m;
+    var all = m.B.concat(m.K).sort(), lo = iso(all[0]), hi = iso(all[all.length - 1]);
+    ["from", "to"].forEach(function (id) { $(id).min = lo; $(id).max = hi; });
+    $("from").value = lo; $("to").value = hi;
+    $("range-info").textContent = "番組表 " + iso(m.B[0]).replace(/-/g, "/") + "〜" + iso(m.B[m.B.length - 1]).replace(/-/g, "/") + "（" + m.B.length + "日分）・競走成績 " +
+      iso(m.K[0]).replace(/-/g, "/") + "〜" + iso(m.K[m.K.length - 1]).replace(/-/g, "/") + "（" + m.K.length + "日分）を置いています。毎晩、新しい日の分を足します。";
+    $("range-sec").hidden = false;
+    $("rg-B").onclick = function () { if (!busy) rangeCsv("B"); };
+    $("rg-K").onclick = function () { if (!busy) rangeCsv("K"); };
+    $("rg-zip").onclick = function () { if (!busy) rangeZip(); };
+    $("rg-agg").onclick = function () { if (!busy) rangeAgg(); };
+  }).catch(function () { /* 置き場が無いとき(手元で開いたとき)は、手元のファイルの欄だけ */ });
+})();
+</script>
+</body>
+</html>

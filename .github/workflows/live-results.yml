@@ -1,0 +1,29 @@
+# 選手コメントの速報（2026/12/01 段5）
+# 速報・直前展示・オリ展・水面気象・オッズ・見張り・Discord は Cloudflare Workers（discovery-live）へ移した。
+# ここに残すのは選手コメントだけ（1日3回・1回数分の短い実行）。
+name: 選手コメントの速報
+
+on:
+  schedule:
+    - cron: "5,35 22 * * *"   # 日本時間 7:05・7:35
+    - cron: "5,35 1 * * *"    # 日本時間 10:05・10:35
+    - cron: "15,45 6 * * *"   # 日本時間 15:15・15:45
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-results
+  cancel-in-progress: false
+
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: 選手コメントを取って載せる
+        run: bash .github/scripts/live_comments_once.sh
